@@ -250,6 +250,30 @@ MEASURES = [
      "sub-category's share is of the whole company, not of its category."),
     ("Sales Share of Selection", "DIVIDE([Sales], CALCULATE([Sales], ALLSELECTED()))", PCT,
      "Share of whatever is on the visual, for a 100% breakdown inside a filtered view."),
+    ("Subtitle Pareto",
+     "VAR Subs = FILTER(ADDCOLUMNS(VALUES('Product'[Sub-Category]), \"@Sales\", [Sales]), [@Sales] > 0)\n"
+     "VAR Total = SUMX(Subs, [@Sales])\n"
+     "VAR Needed =\n"
+     "    MINX(\n"
+     "        FILTER(\n"
+     "            Subs,\n"
+     "            VAR Mine = [@Sales]\n"
+     "            RETURN\n"
+     "                SUMX(FILTER(Subs, [@Sales] >= Mine), [@Sales]) >= Total / 2\n"
+     "        ),\n"
+     "        VAR Mine = [@Sales]\n"
+     "        RETURN\n"
+     "            COUNTROWS(FILTER(Subs, [@Sales] >= Mine))\n"
+     "    )\n"
+     "RETURN\n"
+     "    IF(\n"
+     "        NOT ISBLANK(Total),\n"
+     "        Needed & \" of \" & COUNTROWS(Subs) & IF(Needed = 1, \" sub-categories brings in\", \" sub-categories bring in\")\n"
+     "            & \" half of these sales\"\n"
+     "    )", None,
+     "Subtitle of the Pareto chart: how many of the largest sub-categories it takes to reach\n"
+     "half of the sales on screen. Worked out for the year and category selected, so it stays\n"
+     "true when the slicers move."),
     ("Product Rank", "RANKX(ALLSELECTED('Product'), [Sales], , DESC, Dense)", "0", None),
     ("Customer Rank", "RANKX(ALLSELECTED('Customer'), [Sales], , DESC, Dense)", "0", None),
     ("State Rank", "RANKX(ALLSELECTED('Geography'[State]), [Sales], , DESC, Dense)", "0", None),

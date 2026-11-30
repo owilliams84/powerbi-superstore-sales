@@ -115,6 +115,32 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 2c433529-9e34-5a94-ba97-2d150b1f8f82
 
+	/// Subtitle of the Pareto chart: how many of the largest sub-categories it takes to reach
+	/// half of the sales on screen. Worked out for the year and category selected, so it stays
+	/// true when the slicers move.
+	measure 'Subtitle Pareto' =
+			VAR Subs = FILTER(ADDCOLUMNS(VALUES('Product'[Sub-Category]), "@Sales", [Sales]), [@Sales] > 0)
+			VAR Total = SUMX(Subs, [@Sales])
+			VAR Needed =
+			    MINX(
+			        FILTER(
+			            Subs,
+			            VAR Mine = [@Sales]
+			            RETURN
+			                SUMX(FILTER(Subs, [@Sales] >= Mine), [@Sales]) >= Total / 2
+			        ),
+			        VAR Mine = [@Sales]
+			        RETURN
+			            COUNTROWS(FILTER(Subs, [@Sales] >= Mine))
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(Total),
+			        Needed & " of " & COUNTROWS(Subs) & IF(Needed = 1, " sub-categories brings in", " sub-categories bring in")
+			            & " half of these sales"
+			    )
+		lineageTag: f7ba3fff-86a1-5364-84bc-fe453e14ebd1
+
 	/// Position by sales among the products on the visual, 1 for the largest. Ties share a rank.
 	measure 'Product Rank' = RANKX(ALLSELECTED('Product'), [Sales], , DESC, Dense)
 		formatString: 0

@@ -779,6 +779,16 @@ def page_overview() -> tuple[dict, list[dict]]:
     return page("pgOverview", "Overview"), v
 
 
+def pareto_chrome() -> dict:
+    """The Pareto panel: a fixed title, and a subtitle from a measure. The subtitle used to be
+    typed in ("Five sub-categories are two-thirds of everything") and was wrong for the year the
+    page opens on, where five are 55%."""
+    out = chrome("Sub-categories ranked by sales, with the cumulative share")
+    out["subTitle"] = obj(show=lit(True), text=mexpr("Subtitle Pareto"), fontSize=lit(8.5),
+                          fontColor=colour(MUTED))
+    return out
+
+
 def page_products() -> tuple[dict, list[dict]]:
     v: list[dict] = []
     v += masthead(
@@ -821,8 +831,7 @@ def page_products() -> tuple[dict, list[dict]]:
             "lineStyles": [{"properties": {"strokeWidth": lit(2), "showMarker": lit(True),
                                            "markerSize": lit(3)}}],
         },
-        container=chrome("Sub-categories ranked by sales, with the cumulative share",
-                         "Five sub-categories are two-thirds of everything"),
+        container=pareto_chrome(),
     ))
 
     v.append(visual(
