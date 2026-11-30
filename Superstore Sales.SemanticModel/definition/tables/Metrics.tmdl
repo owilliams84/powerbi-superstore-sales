@@ -115,21 +115,6 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 2c433529-9e34-5a94-ba97-2d150b1f8f82
 
-	/// Pareto line over sub-categories: the share of sales from this sub-category and every one
-	/// selling more than it. Reads left to right on a chart sorted by sales.
-	measure 'Cumulative Sales Share' =
-			VAR ThisSales = [Sales]
-			VAR Total = CALCULATE([Sales], ALLSELECTED('Product'[Sub-Category]))
-			VAR Above =
-			    SUMX(
-			        FILTER(ALLSELECTED('Product'[Sub-Category]), [Sales] >= ThisSales),
-			        [Sales]
-			    )
-			RETURN
-			    DIVIDE(Above, Total)
-		formatString: 0.0%
-		lineageTag: 147b708a-d6ad-5c3e-bae9-4a1019f3faeb
-
 	/// Position by sales among the products on the visual, 1 for the largest. Ties share a rank.
 	measure 'Product Rank' = RANKX(ALLSELECTED('Product'), [Sales], , DESC, Dense)
 		formatString: 0

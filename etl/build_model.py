@@ -250,18 +250,6 @@ MEASURES = [
      "sub-category's share is of the whole company, not of its category."),
     ("Sales Share of Selection", "DIVIDE([Sales], CALCULATE([Sales], ALLSELECTED()))", PCT,
      "Share of whatever is on the visual, for a 100% breakdown inside a filtered view."),
-    ("Cumulative Sales Share",
-     "VAR ThisSales = [Sales]\n"
-     "VAR Total = CALCULATE([Sales], ALLSELECTED('Product'[Sub-Category]))\n"
-     "VAR Above =\n"
-     "    SUMX(\n"
-     "        FILTER(ALLSELECTED('Product'[Sub-Category]), [Sales] >= ThisSales),\n"
-     "        [Sales]\n"
-     "    )\n"
-     "RETURN\n"
-     "    DIVIDE(Above, Total)", PCT,
-     "Pareto line over sub-categories: the share of sales from this sub-category and every one\n"
-     "selling more than it. Reads left to right on a chart sorted by sales."),
     ("Product Rank", "RANKX(ALLSELECTED('Product'), [Sales], , DESC, Dense)", "0", None),
     ("Customer Rank", "RANKX(ALLSELECTED('Customer'), [Sales], , DESC, Dense)", "0", None),
     ("State Rank", "RANKX(ALLSELECTED('Geography'[State]), [Sales], , DESC, Dense)", "0", None),

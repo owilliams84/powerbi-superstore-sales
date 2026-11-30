@@ -54,18 +54,15 @@
           "projections": [
             {
               "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Metrics"
-                    }
-                  },
-                  "Property": "Cumulative Sales Share"
+                "NativeVisualCalculation": {
+                  "Language": "dax",
+                  "Expression": "DIVIDE(RUNNINGSUM([Sales], ORDERBY([Sales], DESC)), COLLAPSEALL([Sales], ROWS))",
+                  "Name": "Cumulative share"
                 }
               },
-              "queryRef": "Metrics.Cumulative Sales Share",
-              "nativeQueryRef": "Cumulative Sales Share",
-              "displayName": "Cumulative share"
+              "queryRef": "select",
+              "nativeQueryRef": "Cumulative share",
+              "format": "0%"
             }
           ]
         }
@@ -329,7 +326,7 @@
             }
           },
           "selector": {
-            "metadata": "Metrics.Cumulative Sales Share"
+            "metadata": "select"
           }
         }
       ],

@@ -125,6 +125,21 @@ def m(name: str, display: str | None = None) -> dict:
     return measure("Metrics", name, display)
 
 
+def visual_calc(name: str, expression: str, ref: str, fmt: str | None = None) -> dict:
+    """A visual calculation: DAX stored on the visual and evaluated over the rows the visual
+    already holds, so a figure that only one chart needs does not become a model measure. It refers
+    to the visual's other fields by their names in square brackets (nativeQueryRef). `ref` is the
+    queryRef that formatting selectors use; the number format rides on the projection."""
+    field = {
+        "field": {"NativeVisualCalculation": {"Language": "dax", "Expression": expression, "Name": name}},
+        "queryRef": ref,
+        "nativeQueryRef": name,
+    }
+    if fmt:
+        field["format"] = fmt
+    return field
+
+
 def sort_by(field: dict, direction: str = "Descending") -> dict:
     return {"sort": [{"field": field["field"], "direction": direction}], "isDefaultSort": True}
 
@@ -785,7 +800,13 @@ def page_products() -> tuple[dict, list[dict]]:
             "queryState": {
                 "Category": {"projections": [column("Product", "Sub-Category")]},
                 "Y": {"projections": [m("Sales")]},
-                "Y2": {"projections": [m("Cumulative Sales Share", "Cumulative share")]},
+                # A visual calculation, not a measure: the running total of the columns as drawn,
+                # over their grand total. The model used to carry a 'Cumulative Sales Share'
+                # measure for this one line; it re-ranked every sub-category for every point.
+                "Y2": {"projections": [visual_calc(
+                    "Cumulative share",
+                    "DIVIDE(RUNNINGSUM([Sales], ORDERBY([Sales], DESC)), COLLAPSEALL([Sales], ROWS))",
+                    "select", "0%")]},
             },
             "sortDefinition": sort_by(m("Sales")),
         },
@@ -796,7 +817,7 @@ def page_products() -> tuple[dict, list[dict]]:
                               secShowAxisTitle=lit(False)),
             "legend": legend(), "labels": no_labels(),
             "dataPoint": series_colour({"Metrics.Sales": NAVY,
-                                        "Metrics.Cumulative Sales Share": GOLD}),
+                                        "select": GOLD}),
             "lineStyles": [{"properties": {"strokeWidth": lit(2), "showMarker": lit(True),
                                            "markerSize": lit(3)}}],
         },

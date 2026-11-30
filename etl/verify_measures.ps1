@@ -86,12 +86,18 @@ SUMMARIZECOLUMNS('Product'[Category], "Sales", [Sales], "Share", [Sales Share])
 ORDER BY [Sales] DESC
 "@
 
+# The cumulative share is a visual calculation on the Pareto chart now, not a measure, so the
+# query works it out the long way: this is the answer the chart's line has to show.
 Invoke-Dax "Sub-categories 2024, top 5 with cumulative share" @"
 EVALUATE
-TOPN(5,
-    SUMMARIZECOLUMNS('Product'[Sub-Category], TREATAS({2024}, 'Date'[Year]),
-        "Sales", [Sales], "Cumulative", [Cumulative Sales Share]),
-    [Sales], DESC)
+CALCULATETABLE(
+    VAR Subs = ADDCOLUMNS(VALUES('Product'[Sub-Category]), "Sales", [Sales])
+    VAR Total = SUMX(Subs, [Sales])
+    RETURN
+        TOPN(5,
+            ADDCOLUMNS(Subs, "Cumulative", DIVIDE(SUMX(FILTER(Subs, [Sales] >= EARLIER([Sales])), [Sales]), Total)),
+            [Sales], DESC),
+    TREATAS({2024}, 'Date'[Year]))
 ORDER BY [Sales] DESC
 "@
 

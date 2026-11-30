@@ -97,9 +97,11 @@ looked perfectly plausible on screen; the pandas cross-check is what caught it.
 already on the visual and repeat the grand total down a breakdown. The verification query checks
 that the share differs by region, which it must.
 
-**`Cumulative Sales Share` is the Pareto line.** For each sub-category, the share of sales from it
-and every sub-category selling more than it, so on a chart sorted by sales it climbs from 14% to
-100%, and the point where it crosses two-thirds is five bars in.
+**The Pareto line is a visual calculation, not a measure.** The cumulative share on the
+sub-category chart is `DIVIDE(RUNNINGSUM([Sales], ORDERBY([Sales], DESC)), COLLAPSEALL([Sales], ROWS))`,
+stored on the chart and worked out over the seventeen columns it already holds. It replaced a
+`Cumulative Sales Share` measure that only this one line used, and that re-ranked every
+sub-category for every point. In 2024 it climbs from 14% at Phones to 55% five bars in.
 
 ## The report
 
@@ -213,12 +215,12 @@ no mismatches.
 Page 07 is a data dictionary nobody maintains. Three calculated tables read the model's own
 metadata with `INFO.VIEW.MEASURES()` at refresh, so the page lists every measure with the
 description stored on it, its formula line by line, the measures and functions it is built from,
-and everything that calls it. Pick `Sales` and it says 58 other measures move if it changes.
+and everything that calls it. Pick `Sales` and it says 57 other measures move if it changes.
 
-- 121 measures and 9 functions, all 130 with a written description. The build fails on a measure
+- 120 measures and 9 functions, all 129 with a written description. The build fails on a measure
   without one.
-- 286 calls between them, found in DAX by searching each formula for the other names. The same
-  parse written independently in Python finds the same 286.
+- 285 calls between them, found in DAX by searching each formula for the other names. The same
+  parse written independently in Python finds the same 285.
 - The formula is split into one row per line (`PATHITEM` over the line breaks) because a formula
   in a single cell cannot scroll.
 
