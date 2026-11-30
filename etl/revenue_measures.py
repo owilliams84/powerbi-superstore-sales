@@ -19,6 +19,7 @@ Three techniques live here:
 from __future__ import annotations
 
 import milestone_icons
+import model_functions as fn
 
 USD = "\\$#,0"
 PCT = "0.0%"
@@ -65,24 +66,21 @@ def M(name, dax, fmt=None, doc=None, category=None):
 
 def svg_uri(body_var: str = "Svg") -> str:
     """The encoding every SVG measure ends with. '%' before '#', or '%23' becomes '%2523'."""
-    return f'"data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE({body_var}, "%", "%25"), "#", "%23")'
+    return fn.call("Svg.DataUri", body_var)
 
 
 def money(expr: str, signed: bool = False) -> str:
     """'$1,234' or, signed, '+$1,234' / '&#8722;$1,234'. The minus is an entity so the SVG text
     stays ASCII inside the data URI."""
-    if signed:
-        return (f'IF({expr} < 0, "&#8722;$", "+$") & FORMAT(ABS({expr}), "#,0")')
-    return f'"$" & FORMAT({expr}, "#,0")'
+    return fn.call("Fmt.SignedMoney" if signed else "Fmt.Money", expr)
 
 
 def pct(expr: str) -> str:
-    return (f'IF(ISBLANK({expr}), "new", IF(ABS({expr}) >= 10, IF({expr} > 0, ">+999%", "<-999%"), '
-            f'IF({expr} < 0, "&#8722;", "+") & FORMAT(ABS({expr}), "0.0%")))')
+    return fn.call("Fmt.ChangePct", expr)
 
 
 def escape_xml(expr: str) -> str:
-    return f'SUBSTITUTE(SUBSTITUTE({expr}, "&", "&amp;"), "<", "&lt;")'
+    return fn.call("Xml.Escape", expr)
 
 
 def pool(column: str, selected: bool = False) -> str:
@@ -140,7 +138,7 @@ def card(label: str, value: str, note: str, row1: tuple[str, str, str], row2: tu
 
 
 def tone(expr: str) -> str:
-    return f'IF({expr} >= 0, "{GOOD}", "{BAD}")'
+    return fn.call("Svg.Tone", expr)
 
 
 def no_comparison_card(label: str) -> str:

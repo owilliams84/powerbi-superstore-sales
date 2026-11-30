@@ -1,0 +1,104 @@
+/// One row per measure and per function, read from the model's own metadata at refresh.
+/// Nothing is typed in: a measure added to the model is listed here the next time the
+/// model refreshes.
+table 'Model Dictionary'
+	lineageTag: 9f2e2c11-fa68-52ab-8aae-90507f639a5d
+
+	column Item
+		dataType: string
+		lineageTag: 447b5924-abbd-5a6c-b787-5e1e9f2b3b70
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item]
+
+	column Kind
+		dataType: string
+		lineageTag: 64daf715-5cda-5c6d-87c4-76c1caf005a0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Kind]
+
+	column Folder
+		dataType: string
+		lineageTag: dc34608a-7c72-59ac-a6b4-2a885a7d02fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Folder]
+
+	column Description
+		dataType: string
+		lineageTag: 3e005453-b407-56de-a6a6-3557a64e8587
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Description]
+
+	column Returns
+		dataType: string
+		lineageTag: 9eefd29f-2f8e-52c8-b7b3-9d29418260ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Returns]
+
+	column Lines
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcbd3916-aeb9-5d61-99d2-a906ef0461e9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lines]
+
+	partition 'Model Dictionary' = calculated
+		mode: import
+		source =
+				VAR Items =
+				    UNION(
+				        SELECTCOLUMNS(
+				            INFO.VIEW.MEASURES(),
+				            "@Item", [Name],
+				            "@Kind", "Measure",
+				            "@Folder", IF(LEN([DisplayFolder]) = 0, "Core measures", [DisplayFolder]),
+				            "@Description", [Description],
+				            "@Formula", [Expression],
+				            "@Category", [DataCategory],
+				            "@Token", "[" & [Name] & "]"
+				        ),
+				        SELECTCOLUMNS(
+				            {
+				                ("Svg.DataUri", "Wraps SVG markup as a data URI an image visual or a table cell can draw." & UNICHAR(10) & "'%' is encoded before '#': the other way round, '%23' would become '%2523'.", "(svg) =>" & UNICHAR(10) & "    ""data:image/svg+xml;utf8,"" & SUBSTITUTE(SUBSTITUTE(svg, ""%"", ""%25""), ""#"", ""%23"")"),
+				                ("Xml.Escape", "Makes a data value safe to place inside SVG text. A customer called 'Smith & Sons'" & UNICHAR(10) & "would otherwise end the markup early and blank the whole card.", "(label) =>" & UNICHAR(10) & "    SUBSTITUTE(SUBSTITUTE(label, ""&"", ""&amp;""), ""<"", ""&lt;"")"),
+				                ("Fmt.Money", "Whole dollars with thousands separators: $1,234.", "(amount) =>" & UNICHAR(10) & "    ""$"" & FORMAT(amount, ""#,0"")"),
+				                ("Fmt.SignedMoney", "A change in dollars with its sign: +$1,234 or a true minus sign and $1,234." & UNICHAR(10) & "The minus is an XML entity so the text stays ASCII inside a data URI.", "(amount) =>" & UNICHAR(10) & "    IF(amount < 0, ""&#8722;$"", ""+$"") & FORMAT(ABS(amount), ""#,0"")"),
+				                ("Fmt.ShortMoney", "Money cut to three significant figures for a small space: $1.23M, $12.3k, $1.23k, $123.", "(amount) =>" & UNICHAR(10) & "    SWITCH(" & UNICHAR(10) & "        TRUE()," & UNICHAR(10) & "        amount >= 1000000, ""$"" & FORMAT(amount / 1000000, ""0.00"") & ""M""," & UNICHAR(10) & "        amount >= 10000, ""$"" & FORMAT(amount / 1000, ""0.0"") & ""k""," & UNICHAR(10) & "        amount >= 1000, ""$"" & FORMAT(amount / 1000, ""0.00"") & ""k""," & UNICHAR(10) & "        ""$"" & FORMAT(amount, ""0"")" & UNICHAR(10) & "    )"),
+				                ("Fmt.ChangePct", "A percentage change as signed text. Blank reads 'new' (there was nothing to compare" & UNICHAR(10) & "with) and anything past ten-fold is capped at >+999%, because a customer who went" & UNICHAR(10) & "from $27 to $5,821 is not usefully described as +21,459%.", "(change) =>" & UNICHAR(10) & "    IF(" & UNICHAR(10) & "        ISBLANK(change)," & UNICHAR(10) & "        ""new""," & UNICHAR(10) & "        IF(" & UNICHAR(10) & "            ABS(change) >= 10," & UNICHAR(10) & "            IF(change > 0, "">+999%"", ""<-999%"")," & UNICHAR(10) & "            IF(change < 0, ""&#8722;"", ""+"") & FORMAT(ABS(change), ""0.0%"")" & UNICHAR(10) & "        )" & UNICHAR(10) & "    )"),
+				                ("Fmt.ChangeWords", "A change as words for a sentence: 'up 4.2%' or 'down 4.2%'.", "(change) =>" & UNICHAR(10) & "    IF(change >= 0, ""up "", ""down "") & FORMAT(ABS(change), ""0.0%"")"),
+				                ("Svg.Tone", "The house colour for a movement: green at or above the comparison, red below it." & UNICHAR(10) & "Used for nothing else. Size is never shown in green or red.", "(change) =>" & UNICHAR(10) & "    IF(change >= 0, ""#1E7A4C"", ""#B3261E"")"),
+				                ("Svg.ChangeTspan", "An up or down triangle and the percentage, coloured by Svg.Tone, as an SVG tspan.", "(change) =>" & UNICHAR(10) & "    ""<tspan font-weight='700' fill='"" & Svg.Tone(change) & ""'>""" & UNICHAR(10) & "        & IF(change >= 0, ""&#9650; "", ""&#9660; "") & FORMAT(ABS(change), ""0.0%"") & ""</tspan>""")
+				            },
+				            "@Item", [Value1],
+				            "@Kind", "Function",
+				            "@Folder", "Functions",
+				            "@Description", [Value2],
+				            "@Formula", [Value3],
+				            "@Category", "",
+				            "@Token", [Value1] & "("
+				        )
+				    )
+				RETURN
+				    SELECTCOLUMNS(
+				        Items,
+				        "Item", [@Item],
+				        "Kind", [@Kind],
+				        "Folder", [@Folder],
+				        "Description", [@Description],
+				        "Returns",
+				            SWITCH(
+				                TRUE(),
+				                [@Kind] = "Function", "a value to whatever calls it",
+				                [@Category] = "ImageUrl", "an SVG image",
+				                "a value"
+				            ),
+				        "Lines", LEN([@Formula]) - LEN(SUBSTITUTE([@Formula], UNICHAR(10), "")) + 1
+				    )
+
+	annotation PBI_Id = b3ae8b114ac95111bab066584d00fe39

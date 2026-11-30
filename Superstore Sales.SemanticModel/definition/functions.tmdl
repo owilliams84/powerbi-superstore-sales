@@ -1,0 +1,74 @@
+/// Wraps SVG markup as a data URI an image visual or a table cell can draw.
+/// '%' is encoded before '#': the other way round, '%23' would become '%2523'.
+function 'Svg.DataUri' =
+		(svg) =>
+			"data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(svg, "%", "%25"), "#", "%23")
+	lineageTag: 948d30af-3042-5104-a99a-a33619736564
+
+/// Makes a data value safe to place inside SVG text. A customer called 'Smith & Sons'
+/// would otherwise end the markup early and blank the whole card.
+function 'Xml.Escape' =
+		(label) =>
+			SUBSTITUTE(SUBSTITUTE(label, "&", "&amp;"), "<", "&lt;")
+	lineageTag: c2abbe62-c462-53bd-a0bd-8075778d4cb0
+
+/// Whole dollars with thousands separators: $1,234.
+function 'Fmt.Money' =
+		(amount) =>
+			"$" & FORMAT(amount, "#,0")
+	lineageTag: f6c2cc0d-95d6-54e2-878b-1edf87298249
+
+/// A change in dollars with its sign: +$1,234 or a true minus sign and $1,234.
+/// The minus is an XML entity so the text stays ASCII inside a data URI.
+function 'Fmt.SignedMoney' =
+		(amount) =>
+			IF(amount < 0, "&#8722;$", "+$") & FORMAT(ABS(amount), "#,0")
+	lineageTag: 4af54b01-c77c-5657-8e73-0f16a1a6ef63
+
+/// Money cut to three significant figures for a small space: $1.23M, $12.3k, $1.23k, $123.
+function 'Fmt.ShortMoney' =
+		(amount) =>
+			SWITCH(
+			    TRUE(),
+			    amount >= 1000000, "$" & FORMAT(amount / 1000000, "0.00") & "M",
+			    amount >= 10000, "$" & FORMAT(amount / 1000, "0.0") & "k",
+			    amount >= 1000, "$" & FORMAT(amount / 1000, "0.00") & "k",
+			    "$" & FORMAT(amount, "0")
+			)
+	lineageTag: 39e33936-7812-57d5-89b5-d17ee65601c1
+
+/// A percentage change as signed text. Blank reads 'new' (there was nothing to compare
+/// with) and anything past ten-fold is capped at >+999%, because a customer who went
+/// from $27 to $5,821 is not usefully described as +21,459%.
+function 'Fmt.ChangePct' =
+		(change) =>
+			IF(
+			    ISBLANK(change),
+			    "new",
+			    IF(
+			        ABS(change) >= 10,
+			        IF(change > 0, ">+999%", "<-999%"),
+			        IF(change < 0, "&#8722;", "+") & FORMAT(ABS(change), "0.0%")
+			    )
+			)
+	lineageTag: bf1b13b8-d3fa-5f4c-9210-4a6c92e46a8b
+
+/// A change as words for a sentence: 'up 4.2%' or 'down 4.2%'.
+function 'Fmt.ChangeWords' =
+		(change) =>
+			IF(change >= 0, "up ", "down ") & FORMAT(ABS(change), "0.0%")
+	lineageTag: e6a9564d-5195-53bf-926f-b4ea643ae3fe
+
+/// The house colour for a movement: green at or above the comparison, red below it.
+/// Used for nothing else. Size is never shown in green or red.
+function 'Svg.Tone' =
+		(change) =>
+			IF(change >= 0, "#1E7A4C", "#B3261E")
+	lineageTag: 39ef5420-54a7-502f-a2b9-2b255b9a0f5c
+
+/// An up or down triangle and the percentage, coloured by Svg.Tone, as an SVG tspan.
+function 'Svg.ChangeTspan' =
+		(change) =>
+			"<tspan font-weight='700' fill='" & Svg.Tone(change) & "'>"
+			    & IF(change >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(change), "0.0%") & "</tspan>"
+	lineageTag: ee144a0a-115f-549d-b54e-4eb26cadf9f2

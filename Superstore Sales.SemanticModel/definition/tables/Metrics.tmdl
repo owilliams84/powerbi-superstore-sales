@@ -3,10 +3,12 @@
 table Metrics
 	lineageTag: 71f3b6af-c7b4-5d1d-be95-d5774cf079be
 
+	/// Total sales value in dollars. The only amount in the data: there is no profit, quantity or discount.
 	measure Sales = SUM(Sales[Sales])
 		formatString: \$#,0
 		lineageTag: 0a7b2c99-6fed-5c9b-ac4e-3595c8519a3c
 
+	/// Rows of the fact table. One order line is one product on one order.
 	measure 'Order Lines' = COUNTROWS(Sales)
 		formatString: #,0
 		lineageTag: cc6bddcc-62c8-51d3-bd74-1585b673a9c7
@@ -22,26 +24,32 @@ table Metrics
 		formatString: #,0
 		lineageTag: be2c4170-9dcf-5525-8f8c-685fd70c5c6c
 
+	/// Distinct products with at least one sale in the period.
 	measure 'Products Sold' = DISTINCTCOUNT(Sales[Product Key])
 		formatString: #,0
 		lineageTag: 8ae6b8d3-6dfc-5d7b-b746-aa1059f3d034
 
+	/// Sales divided by distinct orders.
 	measure 'Average Order Value' = DIVIDE([Sales], [Orders])
 		formatString: \$#,0
 		lineageTag: 2896589e-4129-5506-af42-d101133313ec
 
+	/// Sales divided by order lines: the typical value of one product on one order.
 	measure 'Average Line Value' = DIVIDE([Sales], [Order Lines])
 		formatString: \$#,0.00
 		lineageTag: 8d0b26b1-c13e-59d2-8390-d45bb3d10060
 
+	/// Sales divided by the customers who ordered in the period.
 	measure 'Sales per Customer' = DIVIDE([Sales], [Customers])
 		formatString: \$#,0
 		lineageTag: 55cc41b5-f242-5ed2-98d4-c5cac097709b
 
+	/// Distinct orders divided by the customers who ordered in the period.
 	measure 'Orders per Customer' = DIVIDE([Orders], [Customers])
 		formatString: 0.00
 		lineageTag: c7b3f142-b461-5636-ad10-ebe8ac06fd93
 
+	/// Order lines divided by distinct orders: how many different products a typical order carries.
 	measure 'Lines per Order' = DIVIDE([Order Lines], [Orders])
 		formatString: 0.00
 		lineageTag: 55fb0751-c457-5dbc-856f-f06bb0e72b38
@@ -57,22 +65,27 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 5b16003f-a9e6-5e89-bbf9-3f0d90244748
 
+	/// Distinct orders in the same period a year earlier.
 	measure 'Orders PY' = CALCULATE([Orders], DATEADD('Date'[Date], -1, YEAR))
 		formatString: #,0
 		lineageTag: cd34da6a-5a90-535d-9910-217dc2e5b829
 
+	/// Change in orders on the same period a year earlier. Blank in 2021, the first year.
 	measure 'Orders YoY %' = DIVIDE([Orders] - [Orders PY], [Orders PY])
 		formatString: 0.0%
 		lineageTag: 4b773bd6-29b5-5e8e-983e-2c9925d2184c
 
+	/// Customers who ordered in the same period a year earlier.
 	measure 'Customers PY' = CALCULATE([Customers], DATEADD('Date'[Date], -1, YEAR))
 		formatString: #,0
 		lineageTag: 73b28a8a-43e6-575d-965f-e037da4d3be8
 
+	/// Change in active customers on the same period a year earlier. Blank in 2021, the first year.
 	measure 'Customers YoY %' = DIVIDE([Customers] - [Customers PY], [Customers PY])
 		formatString: 0.0%
 		lineageTag: 76568e9d-c52b-5f2f-b882-44350e5f4b5f
 
+	/// Sales from 1 January to the last date in the period.
 	measure 'Sales YTD' = TOTALYTD([Sales], 'Date'[Date])
 		formatString: \$#,0
 		lineageTag: 4c07501f-d9d0-51c6-96f7-e7a85edd6a98
@@ -117,14 +130,17 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 147b708a-d6ad-5c3e-bae9-4a1019f3faeb
 
+	/// Position by sales among the products on the visual, 1 for the largest. Ties share a rank.
 	measure 'Product Rank' = RANKX(ALLSELECTED('Product'), [Sales], , DESC, Dense)
 		formatString: 0
 		lineageTag: 88ab2f53-63ee-5acf-af8e-4e8c8a92755a
 
+	/// Position by sales among the customers on the visual, 1 for the largest. Ties share a rank.
 	measure 'Customer Rank' = RANKX(ALLSELECTED('Customer'), [Sales], , DESC, Dense)
 		formatString: 0
 		lineageTag: 25e9d4fc-a845-5c11-b2c2-4487399e9842
 
+	/// Position by sales among the states on the visual, 1 for the largest. Ties share a rank.
 	measure 'State Rank' = RANKX(ALLSELECTED('Geography'[State]), [Sales], , DESC, Dense)
 		formatString: 0
 		lineageTag: c64b6743-1d6c-51c3-8c87-78683a146c8a
@@ -148,10 +164,12 @@ table Metrics
 		formatString: #,0
 		lineageTag: 31562bb7-d56b-5a2d-8a82-dbef9a47b51e
 
+	/// New customers as a share of all customers who ordered in the period.
 	measure 'New Customer Share' = DIVIDE([New Customers], [Customers])
 		formatString: 0.0%
 		lineageTag: 5d494c15-99ef-59e3-a099-58e5e90f64e1
 
+	/// Sales to customers whose first ever order falls in the period.
 	measure 'Sales from New Customers' =
 			VAR PeriodStart = MIN('Date'[Date])
 			VAR PeriodEnd = MAX('Date'[Date])
@@ -163,10 +181,12 @@ table Metrics
 		formatString: \$#,0
 		lineageTag: b5925092-9055-5a24-a920-d5b8b578d3af
 
+	/// Sales to customers whose first order was before the period.
 	measure 'Sales from Returning Customers' = [Sales] - [Sales from New Customers]
 		formatString: \$#,0
 		lineageTag: 8336abfe-abde-583a-9b15-1b077780b7a0
 
+	/// Share of sales that came from customers who had ordered before the period.
 	measure 'Returning Sales Share' = DIVIDE([Sales from Returning Customers], [Sales])
 		formatString: 0.0%
 		lineageTag: 50a4a268-f689-5cdb-8fbb-c8257b7ee0cd
@@ -238,9 +258,11 @@ table Metrics
 			    )
 		lineageTag: 73592538-bb7e-524f-9ceb-66e617c44503
 
+	/// The month and year the period ends in, as text for a title.
 	measure 'Period End Label' = FORMAT(MAX('Date'[Date]), "mmmm yyyy")
 		lineageTag: e10302ff-48a8-5b81-971b-ff8f2e280680
 
+	/// The most recent order date in the data under the current filters.
 	measure 'Latest Order Date' = MAX(Sales[Order Date])
 		formatString: d mmm yyyy
 		lineageTag: 93029cc6-af25-5510-89a2-8bad0931c660
@@ -257,6 +279,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: c8d50aa7-1476-5d87-bf50-37cf2acb50fd
 
+	/// The year the Revenue page compares with: the selected year less one or two.
 	measure 'Comparison Year' = [Selected Year] - [Comparison Years Back]
 		formatString: 0
 		displayFolder: Revenue page
@@ -278,16 +301,19 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: f138255a-7696-5a74-8853-a0c53c6facbf
 
+	/// Sales less sales in the comparison year, in dollars. Blank when the comparison year is before the data starts.
 	measure 'Sales vs Comparison' = IF([Comparison Available], [Sales] - [Sales Comparison])
 		formatString: \$#,0
 		displayFolder: Revenue page
 		lineageTag: d7ba8874-17e6-5789-b5ad-145f27e9a9e6
 
+	/// The change in sales on the comparison year as a percentage of the comparison year.
 	measure 'Sales vs Comparison %' = DIVIDE([Sales vs Comparison], [Sales Comparison])
 		formatString: 0.0%
 		displayFolder: Revenue page
 		lineageTag: 0ef6c047-9c52-5fc1-a345-5129be7f07b4
 
+	/// Distinct orders in the same dates of the comparison year.
 	measure 'Orders Comparison' =
 			VAR YearsBack = [Comparison Years Back]
 			RETURN
@@ -296,21 +322,25 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: e793e576-c17c-5dc2-9ae0-6512e400c21f
 
+	/// Change in orders on the comparison year.
 	measure 'Orders vs Comparison %' = DIVIDE([Orders] - [Orders Comparison], [Orders Comparison])
 		formatString: 0.0%
 		displayFolder: Revenue page
 		lineageTag: b06b799d-1c0f-5b21-b890-e0b55c7400b0
 
+	/// Average order value in the comparison year.
 	measure 'Average Order Value Comparison' = DIVIDE([Sales Comparison], [Orders Comparison])
 		formatString: \$#,0
 		displayFolder: Revenue page
 		lineageTag: 8694b70f-9650-5c2e-a15b-67968f3f42a1
 
+	/// Change in average order value on the comparison year.
 	measure 'Average Order Value vs Comparison %' = DIVIDE([Average Order Value] - [Average Order Value Comparison], [Average Order Value Comparison])
 		formatString: 0.0%
 		displayFolder: Revenue page
 		lineageTag: 3ac2b687-32c9-518f-9d97-7f7865ab0f18
 
+	/// Month or Cumulative, as chosen on the Revenue page line chart buttons. Month when nothing is chosen.
 	measure 'Line View Selected' = SELECTEDVALUE('Line View'[View], "Month")
 		displayFolder: Revenue page
 		lineageTag: 43c0db67-4792-54bb-8c27-fc288af8a8d6
@@ -321,6 +351,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: ba2d4889-7893-51e8-85ae-60cfe98dbac0
 
+	/// The comparison year on the Revenue page line chart: each month, or the running total to that month.
 	measure 'Comparison Line' =
 			VAR YearsBack = [Comparison Years Back]
 			RETURN
@@ -360,11 +391,13 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 94f217e9-7bdf-516b-852a-1ccd676e0b24
 
+	/// Sub-categories that sold in the selected year, the comparison year, or both.
 	measure 'Sub-categories In Play' = IF([Comparison Available], COUNTROWS(FILTER(ALL(Product[Sub-Category]), [Sales] + [Sales Comparison] > 0)))
 		formatString: #,0
 		displayFolder: Revenue page
 		lineageTag: 0e410c11-b8b4-5d05-93b3-f33602808390
 
+	/// Sub-categories whose sales beat the comparison year.
 	measure 'Sub-categories Above Comparison' = IF([Comparison Available], COUNTROWS(FILTER(ALL(Product[Sub-Category]), [Sales] > [Sales Comparison])))
 		formatString: #,0
 		displayFolder: Revenue page
@@ -387,6 +420,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: c7f36afa-c01f-565b-8e69-01f64f9073ff
 
+	/// Title of the monthly variance chart on the Revenue page, naming the comparison year.
 	measure 'Title Variance Chart' = IF([Comparison Available], "Which months beat " & [Comparison Year] & ", and by how much", "Which months moved the year")
 		displayFolder: Revenue page
 		lineageTag: 523576be-9c24-551b-8860-126305616c9e
@@ -421,10 +455,10 @@ table Metrics
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'>"
 			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#667284'/>"
-			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & IF(Change >= 0, "#1E7A4C", "#B3261E") & "'/>"
+			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & Svg.Tone(Change) & "'/>"
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK([Customer Change Rank]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK([Customer Change Rank]), Svg.DataUri(Svg))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: 961d714e-4bfd-57bb-9369-fb3034951279
@@ -459,10 +493,10 @@ table Metrics
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'>"
 			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#667284'/>"
-			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & IF(Change >= 0, "#1E7A4C", "#B3261E") & "'/>"
+			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & Svg.Tone(Change) & "'/>"
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK([Sub-category Change Rank]), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK([Sub-category Change Rank]), Svg.DataUri(Svg))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: a915fdf0-8023-51e0-a6b3-04ba8b44ab76
@@ -487,6 +521,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 8af09937-1687-5b69-94cb-0bb38452f7a2
 
+	/// Title of the Revenue page line chart, naming both years and the view.
 	measure 'Title Line Chart' =
 			IF(
 			    [Comparison Available],
@@ -497,6 +532,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 66233182-25ed-55aa-90b2-25a46fafc8b4
 
+	/// The finding under the line chart title: months above the comparison year, or the gap at the year end.
 	measure 'Subtitle Line Chart' =
 			VAR C = [Comparison Year]
 			VAR MonthsAbove = COUNTROWS(FILTER(VALUES('Date'[Month No]), [Sales vs Comparison] > 0))
@@ -513,6 +549,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: ac3411f1-98d5-5ed9-90f5-8d1bb73de570
 
+	/// The finding under the variance chart title: the month that added most and the month that lost most.
 	measure 'Subtitle Variance Chart' =
 			VAR ByMonth = ADDCOLUMNS(VALUES('Date'[Month No]), "@Change", [Sales vs Comparison])
 			VAR Best = TOPN(1, ByMonth, [@Change], DESC)
@@ -531,6 +568,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 5596f525-2154-57f7-b677-4177c7efff0c
 
+	/// Title of the customer table on the Revenue page, following its Top or Bottom button.
 	measure 'Title Customer Table' =
 			IF(
 			    SELECTEDVALUE('Customer Ranking'[Show], "Top") = "Top",
@@ -540,6 +578,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 45570ca4-8edf-5ed8-8781-3ccbb28e28a8
 
+	/// Says what the bars in the customer table are scaled to.
 	measure 'Subtitle Customer Table' =
 			IF(
 			    [Comparison Available],
@@ -548,6 +587,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 39af6aec-4395-5245-a00d-9bc65dd9772f
 
+	/// Title of the sub-category table on the Revenue page, following its Top or Bottom button.
 	measure 'Title Sub-category Table' =
 			IF(
 			    SELECTEDVALUE('Sub-category Ranking'[Show], "Top") = "Top",
@@ -557,6 +597,7 @@ table Metrics
 		displayFolder: Revenue page
 		lineageTag: 79081212-3ad9-5a84-9caf-02151b1205a6
 
+	/// How many sub-categories were below the comparison year.
 	measure 'Subtitle Sub-category Table' =
 			IF(
 			    [Comparison Available],
@@ -602,16 +643,16 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='140' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES, " & Y & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & "$" & FORMAT(S, "#,0") & "</text>"
-			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & IF(ISBLANK(SP), "new", IF(ABS(SP) >= 10, IF(SP > 0, ">+999%", "<-999%"), IF(SP < 0, "&#8722;", "+") & FORMAT(ABS(SP), "0.0%"))) & " on " & C & " (" & "$" & FORMAT(SC, "#,0") & ")" & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.Money(S) & "</text>"
+			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & Fmt.ChangePct(SP) & " on " & C & " (" & Fmt.Money(SC) & ")" & "</text>"
 			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Orders " & FORMAT([Orders], "#,0") & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(OP >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(ISBLANK(OP), "new", IF(ABS(OP) >= 10, IF(OP > 0, ">+999%", "<-999%"), IF(OP < 0, "&#8722;", "+") & FORMAT(ABS(OP), "0.0%"))) & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Average order " & "$" & FORMAT([Average Order Value], "#,0") & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(AP >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(ISBLANK(AP), "new", IF(ABS(AP) >= 10, IF(AP > 0, ">+999%", "<-999%"), IF(AP < 0, "&#8722;", "+") & FORMAT(ABS(AP), "0.0%"))) & "</text>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Orders " & FORMAT([Orders], "#,0") & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(OP) & "'>" & Fmt.ChangePct(OP) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Average order " & Fmt.Money([Average Order Value]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(AP) & "'>" & Fmt.ChangePct(AP) & "</text>"
 			    & "<circle cx='286' cy='42' r='26' stroke='#E3E7EF' stroke-width='7' fill='none'/>" & IF(MIN(Ratio, 1) > 0, "<path d='M286,16 A26,26 0 " & IF(MIN(Ratio, 1) > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "' stroke='#111F38' stroke-width='7' fill='none'/>") & IF(Ratio - 1 > 0, "<path d='M286,16 A26,26 0 " & IF(Ratio - 1 > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "' stroke='#C9A227' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#0A0917'>" & FORMAT(Ratio, "0%") & "</text>"
 			    & "</svg>"
 			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>SALES</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(IF([Comparison Available], Svg, NoComparison), "%", "%25"), "#", "%23")
+			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: b3e28504-5bf2-5c65-9c7d-677b86809c0e
@@ -624,8 +665,8 @@ table Metrics
 			VAR Changes = ADDCOLUMNS(FILTER(ALL(Customer[Customer]), [Sales] + [Sales Comparison] > 0), "@Change", [Sales vs Comparison])
 			VAR BestRow = TOPN(1, Changes, [@Change], DESC, Customer[Customer], ASC)
 			VAR WorstRow = TOPN(1, Changes, [@Change], ASC, Customer[Customer], ASC)
-			VAR BestName = SUBSTITUTE(SUBSTITUTE(MAXX(BestRow, Customer[Customer]), "&", "&amp;"), "<", "&lt;")
-			VAR WorstName = SUBSTITUTE(SUBSTITUTE(MAXX(WorstRow, Customer[Customer]), "&", "&amp;"), "<", "&lt;")
+			VAR BestName = Xml.Escape(MAXX(BestRow, Customer[Customer]))
+			VAR WorstName = Xml.Escape(MAXX(WorstRow, Customer[Customer]))
 			VAR BestValue = MAXX(BestRow, [@Change])
 			VAR WorstValue = MAXX(WorstRow, [@Change])
 			VAR Share = DIVIDE(Above, InPlay)
@@ -637,13 +678,13 @@ table Metrics
 			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT(Above, "#,0") & "</text>"
 			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & FORMAT(InPlay, "#,0") & " who bought in either year" & "</text>"
 			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Biggest gain &#183; " & LEFT(BestName, 24) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(BestValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(BestValue < 0, "&#8722;$", "+$") & FORMAT(ABS(BestValue), "#,0") & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Biggest fall &#183; " & LEFT(WorstName, 24) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(WorstValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(WorstValue < 0, "&#8722;$", "+$") & FORMAT(ABS(WorstValue), "#,0") & "</text>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Biggest gain &#183; " & LEFT(BestName, 24) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Biggest fall &#183; " & LEFT(WorstName, 24) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
 			    & "<circle cx='286' cy='42' r='26' stroke='#E3E7EF' stroke-width='7' fill='none'/>" & IF(Share > 0, "<path d='M286,16 A26,26 0 " & IF(Share > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "' stroke='#111F38' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#0A0917'>" & FORMAT(Share, "0%") & "</text>"
 			    & "</svg>"
 			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>CUSTOMERS</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(IF([Comparison Available], Svg, NoComparison), "%", "%25"), "#", "%23")
+			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: 362216f6-f5ec-5b4a-84cc-18a9c0fcd856
@@ -666,7 +707,7 @@ table Metrics
 			        VAR I = COUNTROWS(FILTER(Regions, Geography[Region] < RegionName))
 			        VAR X = 176 + I * 38
 			        RETURN
-			            "<rect x='" & X & "' y='22' width='32' height='40' rx='3' fill='" & IF([@Change] >= 0, "#1E7A4C", "#B3261E") & "'/>"
+			            "<rect x='" & X & "' y='22' width='32' height='40' rx='3' fill='" & Svg.Tone([@Change]) & "'/>"
 			                & "<text x='" & X + 16 & "' y='40' font-size='10' font-weight='700' text-anchor='middle' fill='#FFFFFF'>" & LEFT(RegionName, 1) & "</text>"
 			                & "<text x='" & X + 16 & "' y='55' font-size='9' text-anchor='middle' fill='#FFFFFF'>"
 			                & IF(ISBLANK([@Pct]), "new", IF([@Pct] < 0, "-", "+") & FORMAT(ABS([@Pct]), "0%")) & "</text>",
@@ -680,13 +721,13 @@ table Metrics
 			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT([Regions Above Comparison], "0") & "</text>"
 			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & N & IF(N = 1, " region", " regions") & "</text>"
 			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Geography[Region]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(BestValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(BestValue < 0, "&#8722;$", "+$") & FORMAT(ABS(BestValue), "#,0") & " (" & IF(ISBLANK(BestPct), "new", IF(ABS(BestPct) >= 10, IF(BestPct > 0, ">+999%", "<-999%"), IF(BestPct < 0, "&#8722;", "+") & FORMAT(ABS(BestPct), "0.0%"))) & ")" & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Geography[Region]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(WorstValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(WorstValue < 0, "&#8722;$", "+$") & FORMAT(ABS(WorstValue), "#,0") & " (" & IF(ISBLANK(WorstPct), "new", IF(ABS(WorstPct) >= 10, IF(WorstPct > 0, ">+999%", "<-999%"), IF(WorstPct < 0, "&#8722;", "+") & FORMAT(ABS(WorstPct), "0.0%"))) & ")" & "</text>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Geography[Region]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & " (" & Fmt.ChangePct(BestPct) & ")" & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Geography[Region]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & " (" & Fmt.ChangePct(WorstPct) & ")" & "</text>"
 			    & Tiles
 			    & "</svg>"
 			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>REGIONS</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(IF([Comparison Available], Svg, NoComparison), "%", "%25"), "#", "%23")
+			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: 1a66e5a9-dd8c-5957-93b3-8e9aea130718
@@ -709,7 +750,7 @@ table Metrics
 			            VAR H = MAX(1.5, 20 * DIVIDE(ABS(Change), Scale))
 			            RETURN
 			                "<rect x='" & FORMAT(206 + I * 6.8, "0.0") & "' y='" & FORMAT(IF(Change >= 0, 58 - H, 58), "0.0")
-			                    & "' width='5' height='" & FORMAT(H, "0.0") & "' fill='" & IF(Change >= 0, "#1E7A4C", "#B3261E") & "'/>",
+			                    & "' width='5' height='" & FORMAT(H, "0.0") & "' fill='" & Svg.Tone(Change) & "'/>",
 			            ""
 			        )
 			VAR Svg =
@@ -720,13 +761,13 @@ table Metrics
 			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT([Sub-categories Above Comparison], "0") & "</text>"
 			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & [Sub-categories In Play] & " sub-categories" & "</text>"
 			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Product[Sub-Category]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(BestValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(BestValue < 0, "&#8722;$", "+$") & FORMAT(ABS(BestValue), "#,0") & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Product[Sub-Category]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & IF(WorstValue >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(WorstValue < 0, "&#8722;$", "+$") & FORMAT(ABS(WorstValue), "#,0") & "</text>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Product[Sub-Category]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Product[Sub-Category]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
 			    & Bars
 			    & "</svg>"
 			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>SUB-CATEGORIES</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(IF([Comparison Available], Svg, NoComparison), "%", "%25"), "#", "%23")
+			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
 		dataCategory: ImageUrl
 		lineageTag: d73028ed-fb49-5441-a1a5-2a4836d3c4c7
@@ -770,12 +811,12 @@ table Metrics
 			        & IF(
 			            Band = 0,
 			            "<text x='56' y='49' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
-			            "<text x='56' y='50' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & SWITCH(TRUE(), V >= 1000000, "$" & FORMAT(V / 1000000, "0.00") & "M", V >= 10000, "$" & FORMAT(V / 1000, "0.0") & "k", V >= 1000, "$" & FORMAT(V / 1000, "0.00") & "k", "$" & FORMAT(V, "0")) & "</text>"
+			            "<text x='56' y='50' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='104' y='80' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK(Band), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK(Band), Svg.DataUri(Svg))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 8aea7131-a68d-5401-b078-40005ad38dd0
@@ -819,12 +860,12 @@ table Metrics
 			        & IF(
 			            Band = 0,
 			            "<text x='133' y='74' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
-			            "<text x='133' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & SWITCH(TRUE(), V >= 1000000, "$" & FORMAT(V / 1000000, "0.00") & "M", V >= 10000, "$" & FORMAT(V / 1000, "0.0") & "k", V >= 1000, "$" & FORMAT(V / 1000, "0.00") & "k", "$" & FORMAT(V, "0")) & "</text>"
+			            "<text x='133' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='258' y='130' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK(Band), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK(Band), Svg.DataUri(Svg))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 41a4368b-e94a-5ef5-b16a-811b32d17a3f
@@ -868,12 +909,12 @@ table Metrics
 			        & IF(
 			            Band = 0,
 			            "<text x='98' y='74' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
-			            "<text x='98' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & SWITCH(TRUE(), V >= 1000000, "$" & FORMAT(V / 1000000, "0.00") & "M", V >= 10000, "$" & FORMAT(V / 1000, "0.0") & "k", V >= 1000, "$" & FORMAT(V / 1000, "0.00") & "k", "$" & FORMAT(V, "0")) & "</text>"
+			            "<text x='98' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='188' y='130' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK(Band), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK(Band), Svg.DataUri(Svg))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 38d8f399-5931-536c-9fef-00d1adba4f86
@@ -917,12 +958,12 @@ table Metrics
 			        & IF(
 			            Band = 0,
 			            "<text x='98' y='120' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
-			            "<text x='98' y='121' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & SWITCH(TRUE(), V >= 1000000, "$" & FORMAT(V / 1000000, "0.00") & "M", V >= 10000, "$" & FORMAT(V / 1000, "0.0") & "k", V >= 1000, "$" & FORMAT(V / 1000, "0.00") & "k", "$" & FORMAT(V, "0")) & "</text>"
+			            "<text x='98' y='121' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='188' y='222' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
 			        & "</svg>"
 			RETURN
-			    IF(NOT ISBLANK(Band), "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"))
+			    IF(NOT ISBLANK(Band), Svg.DataUri(Svg))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 015b44a1-7054-5f08-a84e-b67d3b0350ab
@@ -945,6 +986,7 @@ table Metrics
 		displayFolder: Calendar page
 		lineageTag: 270b7d4b-a91b-5a4c-b5a8-8a4158f739f0
 
+	/// The month and year on the Calendar page, as text.
 	measure 'Cal Month Label' = SELECTEDVALUE('Date'[Month], "All months") & " " & SELECTEDVALUE('Date'[Year], "all years")
 		displayFolder: Calendar page
 		lineageTag: 7f8cd71e-b5dc-5fed-b878-0139cbb0a41f
@@ -957,7 +999,7 @@ table Metrics
 			VAR NoteText =
 			    IF(
 			        Prev > 0,
-			        "<tspan font-weight='700' fill='" & IF(Change >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(Change >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(Change), "0.0%") & "</tspan>" & " on " & FORMAT(EDATE(MIN('Date'[Date]), -12), "mmm yyyy") & " (" & SWITCH(TRUE(), Prev >= 1000000, "$" & FORMAT(Prev / 1000000, "0.00") & "M", Prev >= 10000, "$" & FORMAT(Prev / 1000, "0.0") & "k", Prev >= 1000, "$" & FORMAT(Prev / 1000, "0.00") & "k", "$" & FORMAT(Prev, "0")) & ")",
+			        Svg.ChangeTspan(Change) & " on " & FORMAT(EDATE(MIN('Date'[Date]), -12), "mmm yyyy") & " (" & Fmt.ShortMoney(Prev) & ")",
 			        "No sales a year earlier to compare with"
 			    )
 			VAR Svg =
@@ -965,14 +1007,14 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & NoteText & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
 			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
 			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23")
+			    Svg.DataUri(Svg)
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: e1de18c6-a4eb-5deb-bfdd-844d810cfd9a
@@ -986,7 +1028,7 @@ table Metrics
 			VAR NoteText =
 			    IF(
 			        Prev > 0,
-			        "<tspan font-weight='700' fill='" & IF(Change >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(Change >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(Change), "0.0%") & "</tspan>" & " on " & FORMAT(MAX('Date'[Year]) - 1, "0") & " (" & SWITCH(TRUE(), Prev >= 1000000, "$" & FORMAT(Prev / 1000000, "0.00") & "M", Prev >= 10000, "$" & FORMAT(Prev / 1000, "0.0") & "k", Prev >= 1000, "$" & FORMAT(Prev / 1000, "0.00") & "k", "$" & FORMAT(Prev, "0")) & ")",
+			        Svg.ChangeTspan(Change) & " on " & FORMAT(MAX('Date'[Year]) - 1, "0") & " (" & Fmt.ShortMoney(Prev) & ")",
 			        "No sales a year earlier to compare with"
 			    )
 			VAR Svg =
@@ -994,14 +1036,14 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & NoteText & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
 			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
 			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"), REMOVEFILTERS('Date'[Month]))
+			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month]))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 713723c3-3ac9-5354-ac49-fec7994f19c5
@@ -1016,14 +1058,14 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & "All " & YearCount & " years - nothing earlier to compare with" & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
 			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
 			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
+			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: c5b89168-5580-5024-82ef-a8e004bc37cb
@@ -1040,15 +1082,15 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BUSIEST DAY" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Best >= 1000000, "$" & FORMAT(Best / 1000000, "0.00") & "M", Best >= 10000, "$" & FORMAT(Best / 1000, "0.0") & "k", Best >= 1000, "$" & FORMAT(Best / 1000, "0.00") & "k", "$" & FORMAT(Best, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & FORMAT(BestDate, "ddd d mmmm yyyy") & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per trading day" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & SWITCH(TRUE(), [Avg Sales per Trading Day] >= 1000000, "$" & FORMAT([Avg Sales per Trading Day] / 1000000, "0.00") & "M", [Avg Sales per Trading Day] >= 10000, "$" & FORMAT([Avg Sales per Trading Day] / 1000, "0.0") & "k", [Avg Sales per Trading Day] >= 1000, "$" & FORMAT([Avg Sales per Trading Day] / 1000, "0.00") & "k", "$" & FORMAT([Avg Sales per Trading Day], "0")) & "</text>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per trading day" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney([Avg Sales per Trading Day]) & "</text>"
 			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Days with no orders" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Quiet & " of " & DaysAll & "</text>"
 			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Busiest day&apos;s share of the month" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23")
+			    Svg.DataUri(Svg)
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 917aee00-8636-5cce-893b-92b929b785f6
@@ -1066,15 +1108,15 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST MONTH" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Best >= 1000000, "$" & FORMAT(Best / 1000000, "0.00") & "M", Best >= 10000, "$" & FORMAT(Best / 1000, "0.0") & "k", Best >= 1000, "$" & FORMAT(Best / 1000, "0.00") & "k", "$" & FORMAT(Best, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & BestName & " " & MAX('Date'[Year]) & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per month" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & SWITCH(TRUE(), DIVIDE([Sales], COUNTROWS(Pool)) >= 1000000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000000, "0.00") & "M", DIVIDE([Sales], COUNTROWS(Pool)) >= 10000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000, "0.0") & "k", DIVIDE([Sales], COUNTROWS(Pool)) >= 1000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000, "0.00") & "k", "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)), "0")) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Smallest month" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & WorstName & " &#183; " & SWITCH(TRUE(), Worst >= 1000000, "$" & FORMAT(Worst / 1000000, "0.00") & "M", Worst >= 10000, "$" & FORMAT(Worst / 1000, "0.0") & "k", Worst >= 1000, "$" & FORMAT(Worst / 1000, "0.00") & "k", "$" & FORMAT(Worst, "0")) & "</text>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per month" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Smallest month" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & WorstName & " &#183; " & Fmt.ShortMoney(Worst) & "</text>"
 			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Biggest month&apos;s share of the year" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"), REMOVEFILTERS('Date'[Month]))
+			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month]))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: d51121a1-47c1-5090-8d07-796c0ecafe73
@@ -1091,15 +1133,15 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST QUARTER" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Best >= 1000000, "$" & FORMAT(Best / 1000000, "0.00") & "M", Best >= 10000, "$" & FORMAT(Best / 1000, "0.0") & "k", Best >= 1000, "$" & FORMAT(Best / 1000, "0.00") & "k", "$" & FORMAT(Best, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & BestName & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per quarter" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & SWITCH(TRUE(), DIVIDE(AllSales, COUNTROWS(Pool)) >= 1000000, "$" & FORMAT(DIVIDE(AllSales, COUNTROWS(Pool)) / 1000000, "0.00") & "M", DIVIDE(AllSales, COUNTROWS(Pool)) >= 10000, "$" & FORMAT(DIVIDE(AllSales, COUNTROWS(Pool)) / 1000, "0.0") & "k", DIVIDE(AllSales, COUNTROWS(Pool)) >= 1000, "$" & FORMAT(DIVIDE(AllSales, COUNTROWS(Pool)) / 1000, "0.00") & "k", "$" & FORMAT(DIVIDE(AllSales, COUNTROWS(Pool)), "0")) & "</text>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per quarter" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE(AllSales, COUNTROWS(Pool))) & "</text>"
 			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Q4 share of all sales" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q4"), AllSales), "0.0%") & "</text>"
 			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Q1 share of all sales" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q1"), AllSales), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
+			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: 051fd673-ba71-5b4c-a165-119f2f322535
@@ -1123,15 +1165,15 @@ table Metrics
 			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
 			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST YEAR" & "</text>"
 			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & SWITCH(TRUE(), Best >= 1000000, "$" & FORMAT(Best / 1000000, "0.00") & "M", Best >= 10000, "$" & FORMAT(Best / 1000, "0.0") & "k", Best >= 1000, "$" & FORMAT(Best / 1000, "0.00") & "k", "$" & FORMAT(Best, "0")) & "</text>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
 			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & FORMAT(BestYear, "0") & "</text>"
 			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per year" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & SWITCH(TRUE(), DIVIDE([Sales], COUNTROWS(Pool)) >= 1000000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000000, "0.00") & "M", DIVIDE([Sales], COUNTROWS(Pool)) >= 10000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000, "0.0") & "k", DIVIDE([Sales], COUNTROWS(Pool)) >= 1000, "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)) / 1000, "0.00") & "k", "$" & FORMAT(DIVIDE([Sales], COUNTROWS(Pool)), "0")) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & YearLast & " on " & (YearLast - 1) & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "<tspan font-weight='700' fill='" & IF(ChangeLast >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(ChangeLast >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(ChangeLast), "0.0%") & "</tspan>" & "</text>"
-			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & (YearFirst + 1) & " on " & YearFirst & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "<tspan font-weight='700' fill='" & IF(ChangeSecond >= 0, "#1E7A4C", "#B3261E") & "'>" & IF(ChangeSecond >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(ChangeSecond), "0.0%") & "</tspan>" & "</text>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per year" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & YearLast & " on " & (YearLast - 1) & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Svg.ChangeTspan(ChangeLast) & "</text>"
+			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & (YearFirst + 1) & " on " & YearFirst & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Svg.ChangeTspan(ChangeSecond) & "</text>"
 			    & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23"), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
+			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: f6aba2a2-b10d-520b-b078-b33c4efb9862
@@ -1140,7 +1182,7 @@ table Metrics
 	measure 'Title Cal Day' =
 			VAR Cur = [Sales]
 			RETURN
-			    [Cal Month Label] & ": " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & " across " & [Cal Trading Days] & " trading days" 
+			    [Cal Month Label] & ": " & Fmt.ShortMoney(Cur) & " across " & [Cal Trading Days] & " trading days" 
 		displayFolder: Calendar page
 		lineageTag: 3089d25a-ed55-5ed1-9d34-3f9238f17b6c
 
@@ -1151,7 +1193,7 @@ table Metrics
 			VAR Best = MAXX(Pool, [@v])
 			VAR Cur = [Sales]
 			RETURN
-			    MAX('Date'[Year]) & ": " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & ", and " & MINX(FILTER(Pool, [@v] = Best), 'Date'[Month]) & " was the biggest month" , REMOVEFILTERS('Date'[Month]))
+			    MAX('Date'[Year]) & ": " & Fmt.ShortMoney(Cur) & ", and " & MINX(FILTER(Pool, [@v] = Best), 'Date'[Month]) & " was the biggest month" , REMOVEFILTERS('Date'[Month]))
 		displayFolder: Calendar page
 		lineageTag: 0de16864-2d3a-5b86-9772-481f22bff539
 
@@ -1175,7 +1217,7 @@ table Metrics
 			VAR SalesFirst = MAXX(FILTER(Pool, 'Date'[Year] = YearFirst), [@v])
 			VAR Change = DIVIDE(SalesLast - SalesFirst, SalesFirst)
 			RETURN
-			    YearLast & " closed at " & SWITCH(TRUE(), SalesLast >= 1000000, "$" & FORMAT(SalesLast / 1000000, "0.00") & "M", SalesLast >= 10000, "$" & FORMAT(SalesLast / 1000, "0.0") & "k", SalesLast >= 1000, "$" & FORMAT(SalesLast / 1000, "0.00") & "k", "$" & FORMAT(SalesLast, "0")) & ", " & IF(Change >= 0, "up ", "down ") & FORMAT(ABS(Change), "0.0%") & " on " & YearFirst , REMOVEFILTERS('Date'[Month], 'Date'[Year]))
+			    YearLast & " closed at " & Fmt.ShortMoney(SalesLast) & ", " & Fmt.ChangeWords(Change) & " on " & YearFirst , REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		lineageTag: bdcf8c5f-ca62-52e7-bd80-c29139b7d6ea
 
@@ -1199,9 +1241,9 @@ table Metrics
 			VAR Sfx = SWITCH(TRUE(), MOD(BestDay, 100) IN {11, 12, 13}, "th", MOD(BestDay, 10) = 1, "st", MOD(BestDay, 10) = 2, "nd", MOD(BestDay, 10) = 3, "rd", "th")
 			VAR DaysAll = COUNTROWS(Pool)
 			RETURN
-			    [Cal Month Label] & " took " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & " from " & FORMAT([Orders], "#,0") & " orders"
-			        & IF(Prev > 0, ", " & IF(Change >= 0, "up ", "down ") & FORMAT(ABS(Change), "0.0%") & " on the same month a year earlier", "")
-			        & ". The busiest day was the " & BestDay & Sfx & " at " & SWITCH(TRUE(), Best >= 1000000, "$" & FORMAT(Best / 1000000, "0.00") & "M", Best >= 10000, "$" & FORMAT(Best / 1000, "0.0") & "k", Best >= 1000, "$" & FORMAT(Best / 1000, "0.00") & "k", "$" & FORMAT(Best, "0")) & "; "
+			    [Cal Month Label] & " took " & Fmt.ShortMoney(Cur) & " from " & FORMAT([Orders], "#,0") & " orders"
+			        & IF(Prev > 0, ", " & Fmt.ChangeWords(Change) & " on the same month a year earlier", "")
+			        & ". The busiest day was the " & BestDay & Sfx & " at " & Fmt.ShortMoney(Best) & "; "
 			        & (DaysAll - [Cal Trading Days]) & " of " & DaysAll & " days had no orders at all." 
 		displayFolder: Calendar page
 		lineageTag: d210bbb4-1ead-5f1a-bdd4-093581d7fe02
@@ -1215,8 +1257,8 @@ table Metrics
 			VAR Pool = ADDCOLUMNS(SUMMARIZE('Date', 'Date'[Month No], 'Date'[Month]), "@v", [Sales])
 			VAR Best = MAXX(Pool, [@v])
 			RETURN
-			    MAX('Date'[Year]) & " took " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & " from " & FORMAT([Orders], "#,0") & " orders"
-			        & IF(Prev > 0, ", " & IF(Change >= 0, "up ", "down ") & FORMAT(ABS(Change), "0.0%") & " on " & (MAX('Date'[Year]) - 1), "")
+			    MAX('Date'[Year]) & " took " & Fmt.ShortMoney(Cur) & " from " & FORMAT([Orders], "#,0") & " orders"
+			        & IF(Prev > 0, ", " & Fmt.ChangeWords(Change) & " on " & (MAX('Date'[Year]) - 1), "")
 			        & ". " & MINX(FILTER(Pool, [@v] = Best), 'Date'[Month]) & " alone was " & FORMAT(DIVIDE(Best, Cur), "0.0%")
 			        & " of the year. Switch to Day to open a month." , REMOVEFILTERS('Date'[Month]))
 		displayFolder: Calendar page
@@ -1227,7 +1269,7 @@ table Metrics
 			CALCULATE(
 			VAR Cur = [Sales]
 			RETURN
-			    MIN('Date'[Year]) & " to " & MAX('Date'[Year]) & " took " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & " from " & FORMAT([Orders], "#,0")
+			    MIN('Date'[Year]) & " to " & MAX('Date'[Year]) & " took " & Fmt.ShortMoney(Cur) & " from " & FORMAT([Orders], "#,0")
 			        & " orders. Read across a row for the shape of a year, down a column for the same quarter growing year on year." , REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		lineageTag: b1b8a26d-fdcd-5440-8c0d-66334219139e
@@ -1238,7 +1280,7 @@ table Metrics
 			VAR Cur = [Sales]
 			VAR YearCount = COUNTROWS(VALUES('Date'[Year]))
 			RETURN
-			    YearCount & " years, " & SWITCH(TRUE(), Cur >= 1000000, "$" & FORMAT(Cur / 1000000, "0.00") & "M", Cur >= 10000, "$" & FORMAT(Cur / 1000, "0.0") & "k", Cur >= 1000, "$" & FORMAT(Cur / 1000, "0.00") & "k", "$" & FORMAT(Cur, "0")) & " from " & FORMAT([Orders], "#,0")
+			    YearCount & " years, " & Fmt.ShortMoney(Cur) & " from " & FORMAT([Orders], "#,0")
 			        & " orders. Switch to Quarter or Month to see where inside a year the growth came from." , REMOVEFILTERS('Date'[Month], 'Date'[Year]))
 		displayFolder: Calendar page
 		lineageTag: 4b19c434-82ea-56ae-9444-fed757c5b644
@@ -1252,10 +1294,103 @@ table Metrics
 			        & "<text x='270' y='14' font-size='11' fill='#667284'>Shade = fifths of the cells shown &#183; &#8211; no orders</text>"
 			        & "</svg>"
 			RETURN
-			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(Svg, "%", "%25"), "#", "%23")
+			    Svg.DataUri(Svg)
 		displayFolder: Calendar page
 		dataCategory: ImageUrl
 		lineageTag: dc3d86d2-1c6c-57b0-b82b-ca6de215742c
+
+	/// The one measure or function picked on the Metric definitions page, or blank when the
+	/// list is filtered to none or many.
+	measure 'Dictionary Item' = SELECTEDVALUE('Model Dictionary'[Item])
+		displayFolder: Definitions page
+		lineageTag: 40064bec-4a7c-54f0-8a70-3c4ce9eb913f
+
+	/// Heading of the definition panel: the name of the measure or function.
+	measure 'Dictionary Title' = IF(HASONEVALUE('Model Dictionary'[Item]), [Dictionary Item], "Pick a measure from the list")
+		displayFolder: Definitions page
+		lineageTag: 5323f564-5f62-5a22-898e-66a5bbae07cb
+
+	/// The line under the heading: kind, folder and the length of the formula.
+	measure 'Dictionary Meta' =
+			VAR Lines = SELECTEDVALUE('Model Dictionary'[Lines])
+			RETURN
+			    IF(
+			        HASONEVALUE('Model Dictionary'[Item]),
+			        SELECTEDVALUE('Model Dictionary'[Kind]) & " in " & SELECTEDVALUE('Model Dictionary'[Folder])
+			            & IF(SELECTEDVALUE('Model Dictionary'[Returns]) = "an SVG image", "  |  draws an SVG image")
+			            & "  |  " & Lines & IF(Lines = 1, " line", " lines") & " of DAX"
+			    )
+		displayFolder: Definitions page
+		lineageTag: a4c20fcd-2a3f-5f7c-b62e-d2132153f8df
+
+	/// The description stored in the model, exactly as a developer sees it there.
+	measure 'Dictionary Description' =
+			VAR Words = SELECTEDVALUE('Model Dictionary'[Description])
+			RETURN
+			    IF(HASONEVALUE('Model Dictionary'[Item]), IF(LEN(Words) = 0, "No description has been written for this one.", Words))
+		displayFolder: Definitions page
+		lineageTag: a07d0f6f-a1b4-58a1-90b2-5107423bd462
+
+	/// The measures and functions this one calls directly.
+	measure 'Dictionary Built From' =
+			VAR Picked = [Dictionary Item]
+			VAR Calls = FILTER(ALL('Model Lineage'), 'Model Lineage'[Item] = Picked)
+			VAR N = COUNTROWS(Calls)
+			RETURN
+			    IF(
+			        HASONEVALUE('Model Dictionary'[Item]),
+			        IF(
+			            N = 0,
+			            "Built straight from the data. It calls no other measure or function.",
+			            "Built from " & N & ": "
+			                & CONCATENATEX(Calls, 'Model Lineage'[Uses], ", ", 'Model Lineage'[Uses Kind], DESC, 'Model Lineage'[Uses], ASC)
+			        )
+			    )
+		displayFolder: Definitions page
+		lineageTag: 40d68b64-cd0c-5cc9-b592-28ac0ea36978
+
+	/// What calls this one directly: everything a change to it would touch.
+	measure 'Dictionary Used By' =
+			VAR Picked = [Dictionary Item]
+			VAR Callers = FILTER(ALL('Model Lineage'), 'Model Lineage'[Uses] = Picked)
+			VAR N = COUNTROWS(Callers)
+			VAR Shown = TOPN(9, Callers, 'Model Lineage'[Item], ASC)
+			RETURN
+			    IF(
+			        HASONEVALUE('Model Dictionary'[Item]),
+			        IF(
+			            N = 0,
+			            "Nothing else calls it. A change here changes this one number.",
+			            "Called by " & N & ": "
+			                & CONCATENATEX(Shown, 'Model Lineage'[Item], ", ", 'Model Lineage'[Item], ASC)
+			                & IF(N > 9, " and " & N - 9 & " more", "")
+			                & ". A change here moves " & IF(N = 1, "that too.", "all of them.")
+			        )
+			    )
+		displayFolder: Definitions page
+		lineageTag: 24404492-36eb-5203-aab7-a78128e0532d
+
+	/// One line of the picked formula, for the code matrix.
+	measure 'Dictionary Code Line' = IF(HASONEVALUE('Model Dictionary'[Item]), SELECTEDVALUE('Model Code'[Code]))
+		displayFolder: Definitions page
+		lineageTag: 2aa690c2-c887-5751-9560-60d1efc4d9a4
+
+	/// Title of the code panel.
+	measure 'Dictionary Code Title' = IF(HASONEVALUE('Model Dictionary'[Item]), "The formula, as stored in the model", "The formula appears here")
+		displayFolder: Definitions page
+		lineageTag: c08db844-dd29-55b6-a9fe-8be045ad16b5
+
+	/// The count line at the top of the Metric definitions page.
+	measure 'Dictionary Summary' =
+			VAR Every = ALL('Model Dictionary')
+			VAR Measures = COUNTROWS(FILTER(Every, 'Model Dictionary'[Kind] = "Measure"))
+			VAR Functions = COUNTROWS(FILTER(Every, 'Model Dictionary'[Kind] = "Function"))
+			VAR Described = COUNTROWS(FILTER(Every, LEN('Model Dictionary'[Description]) > 0))
+			RETURN
+			    Measures & " measures  |  " & Functions & " functions  |  " & Described & " of " & COUNTROWS(Every) & " described  |  "
+			        & COUNTROWS(ALL('Model Lineage')) & " calls between them"
+		displayFolder: Definitions page
+		lineageTag: b4955643-f5e2-55c4-b1fa-fd981314ab09
 
 	column Column
 		dataType: string

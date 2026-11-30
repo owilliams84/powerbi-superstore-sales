@@ -17,3 +17,7 @@ relationship 'Geography to Sales'
 relationship 'Ship Mode to Sales'
 	fromColumn: Sales.'Ship Mode Key'
 	toColumn: 'Ship Mode'.'Ship Mode Key'
+
+relationship 'Model Dictionary to Model Code'
+	fromColumn: 'Model Code'.Item
+	toColumn: 'Model Dictionary'.Item

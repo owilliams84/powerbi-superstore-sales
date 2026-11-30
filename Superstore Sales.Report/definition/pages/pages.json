@@ -6,7 +6,8 @@
     "pgCustomers",
     "pgGeography",
     "pgRevenue",
-    "pgCalendar"
+    "pgCalendar",
+    "pgDefinitions"
   ],
   "activePageName": "pgOverview"
 }

@@ -22,6 +22,7 @@ Three things to know before editing:
 from __future__ import annotations
 
 import milestone_icons
+import model_functions as fn
 from revenue_measures import svg_uri
 
 USD = "\\$#,0"
@@ -75,9 +76,7 @@ def M(name, dax, fmt=None, doc=None, category=None):
 
 def short_money(v: str) -> str:
     """$1.23M / $12.3k / $1.23k / $123 - the same cuts as the mockup's money()."""
-    return (f'SWITCH(TRUE(), {v} >= 1000000, "$" & FORMAT({v} / 1000000, "0.00") & "M", '
-            f'{v} >= 10000, "$" & FORMAT({v} / 1000, "0.0") & "k", '
-            f'{v} >= 1000, "$" & FORMAT({v} / 1000, "0.00") & "k", "$" & FORMAT({v}, "0"))')
+    return fn.call("Fmt.ShortMoney", v)
 
 
 def scoped(expr: str, view: str) -> str:
@@ -160,12 +159,11 @@ def card(label: str, value: str, note: str, rows: list[tuple[str, str]], icon: s
 
 def change_tspan(change: str) -> str:
     """'▲ 49.2%' in green or '▼ 4.3%' in red, as an SVG tspan."""
-    return (f'"<tspan font-weight=\'700\' fill=\'" & IF({change} >= 0, "{GOOD}", "{BAD}") & "\'>" & '
-            f'IF({change} >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS({change}), "0.0%") & "</tspan>"')
+    return fn.call("Svg.ChangeTspan", change)
 
 
 def change_words(change: str) -> str:
-    return f'IF({change} >= 0, "up ", "down ") & FORMAT(ABS({change}), "0.0%")'
+    return fn.call("Fmt.ChangeWords", change)
 
 
 def indent(text: str, n: int = 1) -> str:

@@ -20,6 +20,8 @@ import uuid
 from pathlib import Path
 
 import calendar_measures
+import dictionary_model
+import model_functions
 import revenue_measures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -406,13 +408,26 @@ def write_table(name: str, spec: dict, local: bool) -> None:
     write(DEFN / "tables" / f"{name}.tmdl", lines)
 
 
+def all_measures() -> list[dict]:
+    """Every measure, each with a description: the Metric definitions page lists them all, and
+    a dictionary with blank entries is worse than none. The build fails on a missing one."""
+    specs = ([dict(name=n, dax=x, fmt=f, doc=d) for n, x, f, d in MEASURES] + revenue_measures.measures()
+             + calendar_measures.measures() + dictionary_model.measures())
+    for spec in specs:
+        spec["doc"] = spec["doc"] or dictionary_model.DESCRIPTIONS.get(spec["name"])
+    missing = [spec["name"] for spec in specs if not spec["doc"]]
+    if missing:
+        raise SystemExit(f"measures with no description: {missing}")
+    return specs
+
+
 def write_metrics() -> None:
     lines: list[str] = []
     lines += doc("Measure-only table. Nothing here stores data; the hidden column exists because a\n"
                  "table needs one. Every number on the report comes from here.", 0)
     lines.append("table Metrics")
     lines.append(f"\tlineageTag: {tag('table', 'Metrics')}")
-    specs = [dict(name=n, dax=x, fmt=f, doc=d) for n, x, f, d in MEASURES] + revenue_measures.measures() + calendar_measures.measures()
+    specs = all_measures()
     for spec in specs:
         name = spec["name"]
         lines.append("")
@@ -527,8 +542,12 @@ def main() -> None:
     write_metrics()
     for name, (doc_text, columns, rows) in revenue_measures.DISCONNECTED.items():
         write_disconnected(name, doc_text, columns, rows)
+    for name, lines in dictionary_model.tables_tmdl(tag, q).items():
+        write(DEFN / "tables" / f"{name}.tmdl", lines)
+    write(DEFN / "functions.tmdl", model_functions.tmdl(tag))
 
-    write(DEFN / "database.tmdl", ["database", "\tcompatibilityLevel: 1606"])
+    # 1702 is the level that allows DAX user-defined functions (functions.tmdl).
+    write(DEFN / "database.tmdl", ["database", "\tcompatibilityLevel: 1702"])
 
     all_tables = list(TABLES) + list(revenue_measures.DISCONNECTED)
     order = ", ".join(f'"{t}"' for t in all_tables)
@@ -545,10 +564,10 @@ def main() -> None:
         "",
         'annotation PBI_ProTooling = ["DevMode"]',
         "",
-    ] + [f"ref table {q(t)}" for t in all_tables + ["Metrics"]])
+    ] + [f"ref table {q(t)}" for t in all_tables + ["Metrics"] + list(dictionary_model.TABLES)])
 
     rel_lines: list[str] = []
-    for i, (name, frm, to) in enumerate(RELATIONSHIPS):
+    for i, (name, frm, to) in enumerate(RELATIONSHIPS + dictionary_model.RELATIONSHIPS):
         if i:
             rel_lines.append("")
         rel_lines += [f"relationship {q(name)}", f"\tfromColumn: {frm}", f"\ttoColumn: {to}"]
@@ -576,8 +595,9 @@ def main() -> None:
 }}""")
 
     n_cols = sum(len(s["columns"]) for s in TABLES.values())
-    n_measures = len(MEASURES) + len(revenue_measures.measures()) + len(calendar_measures.measures())
-    print(f"{len(all_tables) + 1} tables, {n_cols} columns, {n_measures} measures, "
+    n_measures = len(all_measures())
+    print(f"{len(all_tables) + 1 + len(dictionary_model.TABLES)} tables, {n_cols} columns, {n_measures} measures, "
+          f"{len(model_functions.FUNCTIONS)} functions, "
           f"{len(RELATIONSHIPS)} relationships -> {MODEL.name} "
           f"({'local files' if args.local else 'GitHub raw'})")
 

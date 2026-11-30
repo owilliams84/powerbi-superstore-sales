@@ -21,3 +21,6 @@ ref table 'Line View'
 ref table 'Customer Ranking'
 ref table 'Sub-category Ranking'
 ref table Metrics
+ref table 'Model Dictionary'
+ref table 'Model Code'
+ref table 'Model Lineage'

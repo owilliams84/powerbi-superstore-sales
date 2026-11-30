@@ -206,6 +206,33 @@ no mismatches.
 | Where 2024's growth came from | Orders +28.3%, average order −6.2%: more orders, not bigger ones |
 | Against 2023 | 445 of 773 customers, 3 of 4 regions (not Central) and 14 of 17 sub-categories grew; Machines fell most, −$12,362 |
 
+### Metric definitions: the model documents itself
+
+![Metric definitions page](screenshots/definitions.png)
+
+Page 07 is a data dictionary nobody maintains. Three calculated tables read the model's own
+metadata with `INFO.VIEW.MEASURES()` at refresh, so the page lists every measure with the
+description stored on it, its formula line by line, the measures and functions it is built from,
+and everything that calls it. Pick `Sales` and it says 58 other measures move if it changes.
+
+- 121 measures and 9 functions, all 130 with a written description. The build fails on a measure
+  without one.
+- 286 calls between them, found in DAX by searching each formula for the other names. The same
+  parse written independently in Python finds the same 286.
+- The formula is split into one row per line (`PATHITEM` over the line breaks) because a formula
+  in a single cell cannot scroll.
+
+### DAX functions instead of pasted plumbing
+
+The SVG cards and calendar cells used to carry their formatting and encoding inline: the data-URI
+encoding was pasted into 20 measures and the short money format into about 30. Those now live once
+each as DAX user-defined functions in `definition/functions.tmdl` (`Svg.DataUri`, `Fmt.ShortMoney`,
+`Fmt.ChangePct` and six more) and the measures call them. The model moved to compatibility level
+1702 for this.
+
+The 25 rewritten measures were checked against their old formulas inside the model: 168,650
+comparisons across five slicer states and eight grains, 0 differences.
+
 ## Rebuilding
 
 The model reads its CSVs straight from this repository over HTTPS, so there is no path to repoint:

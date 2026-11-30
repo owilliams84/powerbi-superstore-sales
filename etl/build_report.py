@@ -20,6 +20,7 @@ import sys
 import time
 from pathlib import Path
 
+import dictionary_model
 import milestone_icons
 import calendar_measures
 
@@ -1490,6 +1491,77 @@ def page_calendar() -> tuple[dict, list[dict]]:
     return pg, common + ordered
 
 
+
+# --------------------------------------------------------------------------------------------
+# Page 7: metric definitions - the model's own data dictionary
+# --------------------------------------------------------------------------------------------
+
+CODE_FONT = "Consolas"
+
+
+def page_definitions() -> tuple[dict, list[dict]]:
+    """Pick a measure, read what it means, its formula and what depends on it. Every word comes
+    from three calculated tables over INFO.VIEW.MEASURES() (etl/dictionary_model.py)."""
+    v: list[dict] = []
+    v += masthead(
+        "Def", "Metric definitions",
+        "Every measure and function behind this report: what it means, how it is calculated and what "
+        "depends on it. The page reads the model's own metadata, so it cannot drift from the formulas.",
+        "07 / DEFINITIONS")
+    v.append(dynamic_text("vSummaryDef", 760, 84, 656, 24, 96, "Dictionary Summary", size=9.0,
+                          color=MUTED, align="right"))
+
+    v.append(slicer("vFolderDef", 24, 170, 330, 76, 200, dictionary_model.DICT, "Folder", "FOLDER"))
+    pick = slicer("vMeasureDef", 24, 254, 330, 622, 210, dictionary_model.DICT, "Item", "MEASURE OR FUNCTION",
+                  default=[dictionary_model.DEFAULT_ITEM], mode="Basic")
+    pick["visual"]["objects"]["selection"] = [{"properties": {"strictSingleSelect": lit(True)}}]
+    pick["visual"]["objects"]["general"][0]["properties"]["selfFilterEnabled"] = lit(True)
+    v.append(pick)
+
+    # The white panel the definition sits on: an empty textbox wearing the standard chrome.
+    panel = visual("vPanelDef", "textbox", 372, 170, 1044, 206, 300, container=chrome())
+    panel["visual"]["objects"] = {"general": [{"properties": {"paragraphs": []}}]}
+    v.append(panel)
+    v.append(dynamic_text("vNameDef", 388, 178, 1012, 38, 310, "Dictionary Title", size=18.0,
+                          color=INK, bold=True))
+    v.append(dynamic_text("vMetaDef", 388, 216, 1012, 24, 320, "Dictionary Meta", size=8.5, color=MUTED))
+    v.append(dynamic_text("vDescDef", 388, 242, 1012, 60, 330, "Dictionary Description", size=10.5))
+    v.append(dynamic_text("vFromDef", 388, 304, 1012, 34, 340, "Dictionary Built From", size=9.0))
+    v.append(dynamic_text("vUsedDef", 388, 338, 1012, 34, 350, "Dictionary Used By", size=9.0))
+
+    code = visual(
+        "vCodeDef", "pivotTable", 372, 388, 1044, 488, 400,
+        query={"queryState": {
+            "Rows": {"projections": [column(dictionary_model.CODE, "Line", "Line")]},
+            "Values": {"projections": [m("Dictionary Code Line", "DAX")]}},
+            "sortDefinition": sort_by(column(dictionary_model.CODE, "Line"), "Ascending")},
+        objects={
+            "grid": [{"properties": {"gridVertical": lit(False), "gridHorizontal": lit(False),
+                                     "rowPadding": lit(1)}}],
+            "columnHeaders": [{"properties": {
+                "fontSize": lit(8.5), "bold": lit(True), "fontColor": colour(MUTED),
+                "backColor": colour(CARD), "autoSizeColumnWidth": lit(False),
+            }}],
+            "columnWidth": [
+                {"properties": {"value": lit(48.0)}, "selector": {"metadata": f"{dictionary_model.CODE}.Line"}},
+                {"properties": {"value": lit(950.0)}, "selector": {"metadata": "Metrics.Dictionary Code Line"}},
+            ],
+            "rowHeaders": [{"properties": {
+                "fontSize": lit(9.0), "fontFamily": lit(CODE_FONT), "fontColor": colour(LIGHT),
+                "backColor": colour(CARD),
+            }}],
+            "values": [{"properties": {
+                "fontSize": lit(9.0), "fontFamily": lit(CODE_FONT), "fontColorPrimary": colour(INK),
+                "fontColorSecondary": colour(INK), "backColorPrimary": colour(CARD),
+                "backColorSecondary": colour(CARD), "wordWrap": lit(True),
+            }}],
+            "subTotals": [{"properties": {"rowSubtotals": lit(False), "columnSubtotals": lit(False)}}],
+        },
+        container=dynamic_chrome("Dictionary Code Title"),
+    )
+    v.append(code)
+    return page("pgDefinitions", "Definitions"), v
+
 # --------------------------------------------------------------------------------------------
 # Theme and assembly
 # --------------------------------------------------------------------------------------------
@@ -1551,7 +1623,8 @@ def main() -> None:
     if PAGES.exists():
         rmtree_retry(PAGES)
 
-    builders = [page_overview, page_products, page_customers, page_geography, page_revenue, page_calendar]
+    builders = [page_overview, page_products, page_customers, page_geography, page_revenue, page_calendar,
+                page_definitions]
     order: list[str] = []
     total_visuals = 0
 
