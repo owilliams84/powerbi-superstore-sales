@@ -1,0 +1,248 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "vBlock1Guide",
+  "position": {
+    "x": 340,
+    "y": 140,
+    "z": 101,
+    "width": 340,
+    "height": 687,
+    "tabOrder": 101
+  },
+  "visual": {
+    "visualType": "textbox",
+    "visualContainerObjects": {
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "12.0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "16.0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "16.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E3E7EF'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Filtering",
+                    "textStyle": {
+                      "fontSize": "11.0pt",
+                      "color": "#0A0917",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "4pt",
+                      "color": "#FFFFFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "\u2022  ",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Each page has its own slicers, top right. They are not synced: a year picked on one page stays on that page.",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "\u2022  ",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "With nothing picked a slicer filters nothing. Products opens on 2024, Calendar on December 2024 and Revenue on 2024.",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "\u2022  ",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Click a bar, point or row to filter the rest of the page; click it again to clear.",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "\u2022  ",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Revenue's year, comparison and Top or Bottom are buttons; its Filters panel holds segment, region and category.",
+                    "textStyle": {
+                      "fontSize": "10.0pt",
+                      "color": "#0A0917"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

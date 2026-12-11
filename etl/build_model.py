@@ -348,6 +348,25 @@ MEASURES = [
     ("Latest Order Date", "MAX(Sales[Order Date])", "d mmm yyyy", None),
 ]
 
+# The About page's coverage line. Hidden, in the "Report visuals" folder: it is plumbing for one
+# textbox, so it stays out of the field list (the Metric definitions page still lists it, as it
+# lists every measure in the model). Every filter is cleared, so it describes the whole dataset
+# wherever it is shown.
+ABOUT_MEASURES = [
+    dict(name="About Data Coverage",
+         dax="VAR First = CALCULATE(MIN(Sales[Order Date]), REMOVEFILTERS())\n"
+             "VAR Last = CALCULATE(MAX(Sales[Order Date]), REMOVEFILTERS())\n"
+             "VAR OrderCount = CALCULATE([Orders], REMOVEFILTERS())\n"
+             "VAR CustomerCount = CALCULATE([Customers], REMOVEFILTERS())\n"
+             "RETURN\n"
+             "    \"Orders from \" & FORMAT(First, \"d mmm yyyy\") & \" to \" & FORMAT(Last, \"d mmm yyyy\")\n"
+             "        & \" · \" & FORMAT(OrderCount, \"#,0\") & \" orders · \" & FORMAT(CustomerCount, \"#,0\") & \" customers\"",
+         fmt=None,
+         doc="The data coverage line on the About page: first and last order date, orders and customers,\n"
+             "for the whole dataset whatever the filters.",
+         folder="Report visuals", hidden=True),
+]
+
 
 # --------------------------------------------------------------------------------------------
 # Writers
@@ -424,7 +443,7 @@ def all_measures() -> list[dict]:
     """Every measure, each with a description: the Metric definitions page lists them all, and
     a dictionary with blank entries is worse than none. The build fails on a missing one."""
     specs = ([dict(name=n, dax=x, fmt=f, doc=d) for n, x, f, d in MEASURES] + revenue_measures.measures()
-             + calendar_measures.measures() + dictionary_model.measures())
+             + calendar_measures.measures() + dictionary_model.measures() + ABOUT_MEASURES)
     for spec in specs:
         spec["doc"] = spec["doc"] or dictionary_model.DESCRIPTIONS.get(spec["name"])
     missing = [spec["name"] for spec in specs if not spec["doc"]]
@@ -456,6 +475,8 @@ def write_metrics() -> None:
             lines.append(f"\t\tformatString: {spec['fmt']}")
         if spec.get("folder"):
             lines.append(f"\t\tdisplayFolder: {spec['folder']}")
+        if spec.get("hidden"):
+            lines.append("\t\tisHidden")
         if spec.get("category"):
             # ImageUrl is what makes a table or image visual render the text as a picture.
             lines.append(f"\t\tdataCategory: {spec['category']}")

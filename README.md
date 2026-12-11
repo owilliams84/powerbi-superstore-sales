@@ -110,6 +110,10 @@ on screen, 5 of 17 in 2024, so it stays true when the year or category changes.
 Six pages, 1440 × 900, in the Milestone BI palette (near-black indigo, gold, and the site's
 greys), with the brand mark in a band across the top of every page.
 
+**00 About** and **00 How to use** open the report: what each page answers, with a button to it, the
+data and its caveats, and how to get around, filter and read the colours. Both are generated with the
+rest (`etl/report_help.py`); the coverage line is a hidden measure, `About Data Coverage`.
+
 **01 Overview**: headline figures, sales by month with one line per year, a year-by-year table,
 and sales by segment, category mix and region.
 
@@ -291,6 +295,8 @@ etl/build_star_schema.py          cleaning and dimensional build, with assertion
 etl/build_model.py                generates the TMDL semantic model
 etl/revenue_measures.py           the revenue page's measures, SVG cards and toggle tables
 etl/build_report.py               generates the PBIR report definition, theme, bookmarks and brand mark
+etl/report_help.py                the About and How to use pages, from the pages build_report.py just built
+etl/milestone_pbir.py             the Milestone report helpers report_help.py draws with
 etl/build_web_data.py             emits the compact JSON the milestonebi.com page reads
 etl/publish_to_service.ps1        publishes model + report to a workspace, sets creds, refreshes
 etl/crop_screenshots.py           crops Desktop captures to the report canvas

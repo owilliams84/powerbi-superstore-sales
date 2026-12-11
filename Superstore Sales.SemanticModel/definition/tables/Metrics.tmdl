@@ -1403,6 +1403,20 @@ table Metrics
 		displayFolder: Definitions page
 		lineageTag: b4955643-f5e2-55c4-b1fa-fd981314ab09
 
+	/// The data coverage line on the About page: first and last order date, orders and customers,
+	/// for the whole dataset whatever the filters.
+	measure 'About Data Coverage' =
+			VAR First = CALCULATE(MIN(Sales[Order Date]), REMOVEFILTERS())
+			VAR Last = CALCULATE(MAX(Sales[Order Date]), REMOVEFILTERS())
+			VAR OrderCount = CALCULATE([Orders], REMOVEFILTERS())
+			VAR CustomerCount = CALCULATE([Customers], REMOVEFILTERS())
+			RETURN
+			    "Orders from " & FORMAT(First, "d mmm yyyy") & " to " & FORMAT(Last, "d mmm yyyy")
+			        & " · " & FORMAT(OrderCount, "#,0") & " orders · " & FORMAT(CustomerCount, "#,0") & " customers"
+		displayFolder: Report visuals
+		isHidden
+		lineageTag: e25d58f0-fd99-585f-95ed-b0fc7eb18255
+
 	column Column
 		dataType: string
 		isHidden

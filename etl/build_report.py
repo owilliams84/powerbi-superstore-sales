@@ -23,6 +23,8 @@ from pathlib import Path
 import dictionary_model
 import milestone_icons
 import calendar_measures
+import milestone_pbir as mp
+import report_help as rh
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "Superstore Sales.Report"
@@ -49,6 +51,11 @@ SLATE = "#7C8598"     # third series
 LIGHT = "#BCC1D2"     # fourth series, and 'everything else'
 GOOD = "#1E7A4C"
 BAD = "#B3261E"
+
+# report_help draws the About and How to use pages with milestone_pbir's helpers, whose tokens
+# are this palette already; set here so a change to the palette above reaches those pages too.
+mp.PAPER, mp.CARD, mp.RULE, mp.INK, mp.BODY, mp.MUTED = PAPER, CARD, RULE, INK, BODY, MUTED
+mp.GOLD, mp.GOLD_TEXT, mp.NAVY, mp.SLATE, mp.LIGHT, mp.GOOD, mp.BAD = GOLD, GOLD_TEXT, NAVY, SLATE, LIGHT, GOOD, BAD
 
 THEME_NAME = "MilestoneTheme.json"
 MARK_NAME = "MilestoneMark.svg"
@@ -1592,6 +1599,160 @@ def page_definitions() -> tuple[dict, list[dict]]:
     v.append(code)
     return page("pgDefinitions", "Definitions"), v
 
+
+# --------------------------------------------------------------------------------------------
+# Pages 00 and 00b: About and How to use (etl/report_help.py)
+# --------------------------------------------------------------------------------------------
+
+def help_masthead(slug: str, title: str, ref: str, period_measure: str | None = None,
+                  period_width: int = 740) -> list[dict]:
+    """This report's masthead in the signature report_help calls. No standfirst: the About page's
+    purpose line and the guide's intro sit where it would. The coverage line is a measure, so it
+    goes top right on paper, where the Definitions page puts its count line, clear of the two
+    buttons report_help places at x 1196."""
+    v = masthead(slug, title, None, ref)
+    if period_measure:
+        w = min(period_width, 740)
+        v.append(dynamic_text(f"vPeriod{slug}", 1180 - w, 84, w, 24, 92, period_measure,
+                              size=10.0, color=MUTED, align="right"))
+    return v
+
+
+# rh.chart_titles reads literal titles on a fixed list of chart types. This report also has 100%
+# stacked and combo charts, KPI strips, SVG cards, and titles that are measures, so the list is
+# built here; measure-titled and untitled visuals take the name below.
+TITLE_BY_VISUAL = {
+    "vKpiOvr": "Headline figures", "vKpiCst": "Customer figures",
+    "vCard1Rev": "Sales card", "vCard2Rev": "Customers card", "vCard3Rev": "Regions card",
+    "vCard4Rev": "Sub-categories card", "vLineRev": "Sales by month against the comparison year",
+    "vVarRev": "Change on the comparison year, by month", "vCustRev": "Customers, Top or Bottom 8 by change",
+    "vSubRev": "Sub-categories, Top or Bottom 8 by change", "vCalDay": "Sales calendar",
+    "vTotalDayCal": "Sales against a year earlier", "vPeakDayCal": "Busiest day",
+    "vWeekdayDay": "Average sales per trading day, by weekday",
+}
+DATA_VISUAL_TYPES = {"lineChart", "barChart", "columnChart", "hundredPercentStackedColumnChart",
+                     "lineClusteredColumnComboChart", "pivotTable", "cardVisual", "image"}
+
+
+def visual_titles(visuals: list[dict]) -> list[str]:
+    """Titles of the data visuals shown when the page opens, in reading order."""
+    rows = []
+    for v in visuals:
+        if v.get("isHidden") or v["visual"]["visualType"] not in DATA_VISUAL_TYPES:
+            continue
+        lit_title = (v["visual"]["visualContainerObjects"].get("title", [{}])[0].get("properties", {})
+                     .get("text", {}).get("expr", {}).get("Literal", {}).get("Value"))
+        title = TITLE_BY_VISUAL.get(v["name"]) or (lit_title.strip("'") if lit_title else None)
+        if title:
+            rows.append((v["position"]["y"] // 40, v["position"]["x"], title))
+    return [r[2] for r in sorted(rows)]
+
+
+# What each page answers, and how to use it - written here beside the page functions that build
+# those interactions: when one changes, change its line in the same edit.
+PAGE_TEXT = {
+    "pgOverview": ("How did sales, orders and customers move from 2021 to 2024?",
+                   "Anyone wanting the four-year picture", [
+                       "Year filters every figure; with nothing picked, the page covers all four years.",
+                       "Click a segment, region or year to cross-filter the page; hover the bars for shares.",
+                   ]),
+    "pgProducts": ("Which sub-categories and products bring in the sales?",
+                   "Anyone looking at the product range", [
+                       "Year opens on 2024 so the change chart has a prior year; cleared, that chart is blank.",
+                       "Category narrows every chart. Product rank is within the selection; scroll for all.",
+                   ]),
+    "pgCustomers": ("Who buys, and how many customers come back each year?",
+                    "Anyone looking at customer retention", [
+                        "Year and Segment filter the page. Order bands are lifetime; the count follows the year.",
+                        "Read the cohort table across a row: a cohort's own year is 100%.",
+                    ]),
+    "pgGeography": ("Where do orders go, and how fast do they ship?",
+                    "Anyone looking at regions and shipping", [
+                        "Year and Region filter the page.",
+                        "Scroll the state and city charts; hover a state for its rank and share.",
+                    ]),
+    "pgRevenue": ("How does one year compare with the year or two before?",
+                  "Anyone comparing one year with another", [
+                      "Buttons pick the year, the comparison, month or running total, and Top or Bottom 8.",
+                      "Filters opens segment, region and category; Done or a click outside closes it.",
+                  ]),
+    "pgCalendar": ("Which days, months and quarters carry the sales?",
+                   "Anyone looking for seasonal patterns", [
+                       "Day, Month, Quarter and Year switch the grain; Month and Year pick the dates.",
+                       "Shade ranks a cell among those on screen. Click a cell to cross-filter the page.",
+                   ]),
+}
+
+HELP_THEME = rh.Theme(text=INK, muted=MUTED, rule=RULE, card=CARD, primary=INK, on_primary=CARD,
+                      soft=PAPER, good=GOOD, neutral=MUTED, bad=BAD)
+
+HELP = rh.ReportInfo(
+    purpose="Four years of a US office-supplies retailer's orders: what sold, to whom, where and when, "
+            "and how one year compares with another.",
+    audience="Anyone exploring the Superstore sample: sales, products, customers, geography and shipping.",
+    data_notes=[
+        "Source: the Superstore Sales Dataset on Kaggle, the 18-column extract of Tableau's public Superstore "
+        "sample (GPL-2).",
+        "9,800 order lines, 4,922 orders, 793 customers, 1,893 products and 49 US states. Sales are in US dollars.",
+        "Dates are shifted: the extract covered 2017 to 2020 and every order and ship date was moved forward "
+        "four whole years.",
+        "Sales only: there is no profit, quantity or discount, so the report shows what sold and to whom, not "
+        "what it earned.",
+        "The customer base is closed: new customers fall from 589 in 2021 to 11 in 2024, as the sample was "
+        "drawn by order.",
+        "A product is an (ID, name) pair, as Product ID alone is not a key. Geography belongs to the order "
+        "line, not the customer.",
+    ],
+    built_from="A star schema built from the Kaggle CSV in Python, with the TMDL model and these PBIR pages "
+               "generated by script and the figures checked against pandas.",
+    links=[("Read the case study", "https://www.milestonebi.com/superstore-sales/"),
+           ("Read the source", "https://github.com/owilliams84/powerbi-superstore-sales")],
+    coverage_measure="About Data Coverage",
+    getting_around=[
+        "Use the page tabs, or Open page on each card on About.",
+        "Buttons take a plain click in the Service; in Power BI Desktop, Ctrl+click them.",
+        "Hover a bar, line or row for its details.",
+        "Definitions explains every measure, read from the model itself.",
+    ],
+    filtering=[
+        "Each page has its own slicers, top right. They are not synced: a year picked on one page stays "
+        "on that page.",
+        "With nothing picked a slicer filters nothing. Products opens on 2024, Calendar on December 2024 "
+        "and Revenue on 2024.",
+        "Click a bar, point or row to filter the rest of the page; click it again to clear.",
+        "Revenue's year, comparison and Top or Bottom are buttons; its Filters panel holds segment, "
+        "region and category.",
+    ],
+    colour_notes=[
+        "Green and red only show change against a comparison year, never size.",
+        "A segment, category, region or ship mode keeps one colour on every chart that splits by it.",
+        "Overview's monthly lines: 2024 navy, 2023 gold, 2022 slate, 2021 light grey.",
+        "Calendar shade is a rank in five bands, pale to navy. Weekends are slate in the weekday bars.",
+        "Revenue: the selected year is solid navy, the comparison year dashed slate.",
+    ],
+)
+
+
+def help_pages(built: list[tuple[dict, list[dict]]]) -> list[tuple[dict, list[dict]]]:
+    """About and How to use, from the pages just built. Definitions is the glossary, so it is
+    linked rather than carded."""
+    pages = []
+    for i, (pg, visuals) in enumerate((b for b in built if b[0]["name"] in PAGE_TEXT), start=1):
+        question, audience, how_to = PAGE_TEXT[pg["name"]]
+        pages.append(rh.PageInfo(name=pg["name"], title=pg["displayName"], ref=f"{i:02d}", question=question,
+                                 audience=audience, visuals=visual_titles(visuals), how_to=how_to))
+    measures = rh.measure_docs(ROOT / "Superstore Sales.SemanticModel" / "definition" / "tables" / "Metrics.tmdl")
+    about = rh.about_page(mp, HELP_THEME, help_masthead, "pgAbout", "pgGuide", HELP, pages,
+                          definitions_page="pgDefinitions")
+    guide = rh.guide_page(mp, HELP_THEME, help_masthead, "pgGuide", HELP, pages, measures,
+                          definitions_page="pgDefinitions")
+    # report_help puts the guide's intro at y 100, under a title that ends there. This report's
+    # title sits 16px lower (a 60px band), so the intro moves down to clear it.
+    for node in guide[1]:
+        if node["name"] == "vIntroGuide":
+            node["position"].update(y=114, height=26)
+    return [about, guide]
+
 # --------------------------------------------------------------------------------------------
 # Theme and assembly
 # --------------------------------------------------------------------------------------------
@@ -1655,11 +1816,12 @@ def main() -> None:
 
     builders = [page_overview, page_products, page_customers, page_geography, page_revenue, page_calendar,
                 page_definitions]
+    built = [build() for build in builders]
     order: list[str] = []
     total_visuals = 0
 
-    for build in builders:
-        pg, visuals = build()
+    # About and How to use go first, and the report opens on About.
+    for pg, visuals in help_pages(built) + built:
         page_dir = PAGES / pg["name"]
         write_json(page_dir / "page.json", pg)
         names = set()
