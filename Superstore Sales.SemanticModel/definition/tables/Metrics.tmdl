@@ -465,7 +465,7 @@ table Metrics
 			VAR X = IF(Change >= 0, 80, 80 - W)
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'>"
-			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#667284'/>"
+			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#636366'/>"
 			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & Svg.Tone(Change) & "'/>"
 			        & "</svg>"
 			RETURN
@@ -503,7 +503,7 @@ table Metrics
 			VAR X = IF(Change >= 0, 80, 80 - W)
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'>"
-			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#667284'/>"
+			        & "<line x1='80' y1='0' x2='80' y2='16' stroke='#636366'/>"
 			        & "<rect x='" & FORMAT(X, "0.0") & "' y='3' width='" & FORMAT(W, "0.0") & "' height='10' fill='" & Svg.Tone(Change) & "'/>"
 			        & "</svg>"
 			RETURN
@@ -639,7 +639,7 @@ table Metrics
 		lineageTag: 272dd9a9-223f-5bff-b998-9dd6d4d5cbb9
 
 	/// KPI card as one SVG: sales, the change on the comparison year, and a ring showing sales
-	/// as a share of the comparison, the part above 100% in gold.
+	/// as a share of the comparison, the part above 100% in orange.
 	measure 'Card Sales' =
 			VAR Y = [Selected Year]
 			VAR C = [Comparison Year]
@@ -651,17 +651,17 @@ table Metrics
 			VAR Ratio = DIVIDE(S, SC)
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='140' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES, " & Y & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.Money(S) & "</text>"
-			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & Fmt.ChangePct(SP) & " on " & C & " (" & Fmt.Money(SC) & ")" & "</text>"
-			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Orders " & FORMAT([Orders], "#,0") & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(OP) & "'>" & Fmt.ChangePct(OP) & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Average order " & Fmt.Money([Average Order Value]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(AP) & "'>" & Fmt.ChangePct(AP) & "</text>"
-			    & "<circle cx='286' cy='42' r='26' stroke='#E3E7EF' stroke-width='7' fill='none'/>" & IF(MIN(Ratio, 1) > 0, "<path d='M286,16 A26,26 0 " & IF(MIN(Ratio, 1) > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "' stroke='#111F38' stroke-width='7' fill='none'/>") & IF(Ratio - 1 > 0, "<path d='M286,16 A26,26 0 " & IF(Ratio - 1 > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "' stroke='#C9A227' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#0A0917'>" & FORMAT(Ratio, "0%") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='140' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "SALES, " & Y & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='24' r='18'/></g><g stroke='#FF6A00'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.Money(S) & "</text>"
+			    & "<text x='16' y='76' font-size='11.5' fill='#636366'>" & Fmt.ChangePct(SP) & " on " & C & " (" & Fmt.Money(SC) & ")" & "</text>"
+			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#3A3A3C'>" & "Orders " & FORMAT([Orders], "#,0") & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(OP) & "'>" & Fmt.ChangePct(OP) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#3A3A3C'>" & "Average order " & Fmt.Money([Average Order Value]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(AP) & "'>" & Fmt.ChangePct(AP) & "</text>"
+			    & "<circle cx='286' cy='42' r='26' stroke='#E5E5EA' stroke-width='7' fill='none'/>" & IF(MIN(Ratio, 1) > 0, "<path d='M286,16 A26,26 0 " & IF(MIN(Ratio, 1) > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(MIN(Ratio, 1), 0.9999) - PI() / 2), "0.00") & "' stroke='#000000' stroke-width='7' fill='none'/>") & IF(Ratio - 1 > 0, "<path d='M286,16 A26,26 0 " & IF(Ratio - 1 > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Ratio - 1, 0.9999) - PI() / 2), "0.00") & "' stroke='#FF6A00' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#000000'>" & FORMAT(Ratio, "0%") & "</text>"
 			    & "</svg>"
-			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>SALES</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
+			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><text x='16' y='24' font-size='11' font-weight='700' fill='#636366'>SALES</text><text x='16' y='64' font-size='13' fill='#3A3A3C'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
 			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
@@ -683,17 +683,17 @@ table Metrics
 			VAR Share = DIVIDE(Above, InPlay)
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='140' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "CUSTOMERS ABOVE " & C & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='15' r='6.5'/><path d='M13.0 40c0-13 22-13 22 0'/></g><g stroke='#C9A227'><circle cx='9' cy='20' r='4.5'/><path d='M2.0 38c0-9 14-9 14 0'/><circle cx='39' cy='20' r='4.5'/><path d='M32.0 38c0-9 14-9 14 0'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT(Above, "#,0") & "</text>"
-			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & FORMAT(InPlay, "#,0") & " who bought in either year" & "</text>"
-			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Biggest gain &#183; " & LEFT(BestName, 24) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Biggest fall &#183; " & LEFT(WorstName, 24) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
-			    & "<circle cx='286' cy='42' r='26' stroke='#E3E7EF' stroke-width='7' fill='none'/>" & IF(Share > 0, "<path d='M286,16 A26,26 0 " & IF(Share > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "' stroke='#111F38' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#0A0917'>" & FORMAT(Share, "0%") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='140' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "CUSTOMERS ABOVE " & C & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='15' r='6.5'/><path d='M13.0 40c0-13 22-13 22 0'/></g><g stroke='#FF6A00'><circle cx='9' cy='20' r='4.5'/><path d='M2.0 38c0-9 14-9 14 0'/><circle cx='39' cy='20' r='4.5'/><path d='M32.0 38c0-9 14-9 14 0'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & FORMAT(Above, "#,0") & "</text>"
+			    & "<text x='16' y='76' font-size='11.5' fill='#636366'>" & "of " & FORMAT(InPlay, "#,0") & " who bought in either year" & "</text>"
+			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#3A3A3C'>" & "Biggest gain &#183; " & LEFT(BestName, 24) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#3A3A3C'>" & "Biggest fall &#183; " & LEFT(WorstName, 24) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
+			    & "<circle cx='286' cy='42' r='26' stroke='#E5E5EA' stroke-width='7' fill='none'/>" & IF(Share > 0, "<path d='M286,16 A26,26 0 " & IF(Share > 0.5, "1", "0") & " 1 " & FORMAT(286 + 26 * COS(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "," & FORMAT(42 + 26 * SIN(2 * PI() * MIN(Share, 0.9999) - PI() / 2), "0.00") & "' stroke='#000000' stroke-width='7' fill='none'/>") & "<text x='286' y='47' font-size='13' font-weight='700' text-anchor='middle' fill='#000000'>" & FORMAT(Share, "0%") & "</text>"
 			    & "</svg>"
-			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>CUSTOMERS</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
+			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><text x='16' y='24' font-size='11' font-weight='700' fill='#636366'>CUSTOMERS</text><text x='16' y='64' font-size='13' fill='#3A3A3C'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
 			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
@@ -726,17 +726,17 @@ table Metrics
 			    )
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='140' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "REGIONS ABOVE " & C & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/><path d='M6 24h36'/></g><g stroke='#C9A227'><path d='M24 6c-9 8-9 28 0 36 9-8 9-28 0-36'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT([Regions Above Comparison], "0") & "</text>"
-			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & N & IF(N = 1, " region", " regions") & "</text>"
-			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Geography[Region]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & " (" & Fmt.ChangePct(BestPct) & ")" & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Geography[Region]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & " (" & Fmt.ChangePct(WorstPct) & ")" & "</text>"
+			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='140' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "REGIONS ABOVE " & C & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='24' r='18'/><path d='M6 24h36'/></g><g stroke='#FF6A00'><path d='M24 6c-9 8-9 28 0 36 9-8 9-28 0-36'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & FORMAT([Regions Above Comparison], "0") & "</text>"
+			    & "<text x='16' y='76' font-size='11.5' fill='#636366'>" & "of " & N & IF(N = 1, " region", " regions") & "</text>"
+			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#3A3A3C'>" & "Best &#183; " & MAXX(BestRow, Geography[Region]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & " (" & Fmt.ChangePct(BestPct) & ")" & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#3A3A3C'>" & "Weakest &#183; " & MAXX(WorstRow, Geography[Region]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & " (" & Fmt.ChangePct(WorstPct) & ")" & "</text>"
 			    & Tiles
 			    & "</svg>"
-			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>REGIONS</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
+			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><text x='16' y='24' font-size='11' font-weight='700' fill='#636366'>REGIONS</text><text x='16' y='64' font-size='13' fill='#3A3A3C'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
 			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
@@ -753,7 +753,7 @@ table Metrics
 			VAR BestValue = MAXX(BestRow, [@Change])
 			VAR WorstValue = MAXX(WorstRow, [@Change])
 			VAR Bars =
-			    "<line x1='206' y1='58' x2='320' y2='58' stroke='#E3E7EF'/>"
+			    "<line x1='206' y1='58' x2='320' y2='58' stroke='#E5E5EA'/>"
 			        & CONCATENATEX(
 			            Subs,
 			            VAR Change = [@Change]
@@ -766,17 +766,17 @@ table Metrics
 			        )
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='140' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SUB-CATEGORIES ABOVE " & C & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><path d='M24 5l19 10-19 10L5 15z'/><path d='M5 24l19 10 19-10'/></g><g stroke='#C9A227'><path d='M5 33l19 10 19-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & FORMAT([Sub-categories Above Comparison], "0") & "</text>"
-			    & "<text x='16' y='76' font-size='11.5' fill='#667284'>" & "of " & [Sub-categories In Play] & " sub-categories" & "</text>"
-			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='107' font-size='11.5' fill='#4A5768'>" & "Best &#183; " & MAXX(BestRow, Product[Sub-Category]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
-			    & "<text x='16' y='127' font-size='11.5' fill='#4A5768'>" & "Weakest &#183; " & MAXX(WorstRow, Product[Sub-Category]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
+			    & "<rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='140' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "SUB-CATEGORIES ABOVE " & C & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><path d='M24 5l19 10-19 10L5 15z'/><path d='M5 24l19 10 19-10'/></g><g stroke='#FF6A00'><path d='M5 33l19 10 19-10'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & FORMAT([Sub-categories Above Comparison], "0") & "</text>"
+			    & "<text x='16' y='76' font-size='11.5' fill='#636366'>" & "of " & [Sub-categories In Play] & " sub-categories" & "</text>"
+			    & "<line x1='16' y1='88' x2='320' y2='88' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='107' font-size='11.5' fill='#3A3A3C'>" & "Best &#183; " & MAXX(BestRow, Product[Sub-Category]) & "</text><text x='320' y='107' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(BestValue) & "'>" & Fmt.SignedMoney(BestValue) & "</text>"
+			    & "<text x='16' y='127' font-size='11.5' fill='#3A3A3C'>" & "Weakest &#183; " & MAXX(WorstRow, Product[Sub-Category]) & "</text><text x='320' y='127' font-size='11.5' font-weight='600' text-anchor='end' fill='" & Svg.Tone(WorstValue) & "'>" & Fmt.SignedMoney(WorstValue) & "</text>"
 			    & Bars
 			    & "</svg>"
-			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><text x='16' y='24' font-size='11' font-weight='700' fill='#667284'>SUB-CATEGORIES</text><text x='16' y='64' font-size='13' fill='#4A5768'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
+			VAR NoComparison = "<svg xmlns='http://www.w3.org/2000/svg' width='336' height='140' viewBox='0 0 336 140' font-family='Segoe UI, sans-serif'><rect x='0.5' y='0.5' width='335' height='139' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><text x='16' y='24' font-size='11' font-weight='700' fill='#636366'>SUB-CATEGORIES</text><text x='16' y='64' font-size='13' fill='#3A3A3C'>No sales in " & [Comparison Year] & " to compare with.</text></svg>"
 			RETURN
 			    Svg.DataUri(IF([Comparison Available], Svg, NoComparison))
 		displayFolder: Revenue page
@@ -803,7 +803,7 @@ table Metrics
 	measure 'Cal Colour Day' =
 			VAR Band = [Cal Band Day]
 			RETURN
-			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E6E9F1", 2, "#BCC1D2", 3, "#7C8598", 4, "#3E4A66", 5, "#111F38", "#F4F6FA"))
+			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E5E5EA", 2, "#C7C7CC", 3, "#636366", 4, "#3A3A3C", 5, "#000000", "#F5F5F7"))
 		displayFolder: Calendar page
 		lineageTag: 99d0ad36-60a0-5e5d-8d26-01631641d1ec
 
@@ -813,7 +813,7 @@ table Metrics
 			VAR Band = [Cal Band Day]
 			VAR V = [Sales]
 			VAR N = [Orders]
-			VAR Fg = SWITCH(TRUE(), Band = 0, "#667284", Band >= 3, "#FFFFFF", "#0A0917")
+			VAR Fg = SWITCH(TRUE(), Band = 0, "#636366", Band >= 3, "#FFFFFF", "#000000")
 			VAR Bg = [Cal Colour Day]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='112' height='88' viewBox='0 0 112 88' font-family='Segoe UI, sans-serif'>"
@@ -821,7 +821,7 @@ table Metrics
 			        & "<text x='8' y='17' font-size='11.5' font-weight='600' fill='" & Fg & "' opacity='0.85'>" & FORMAT(DAY(SELECTEDVALUE('Date'[Date])), "00") & "</text>"
 			        & IF(
 			            Band = 0,
-			            "<text x='56' y='49' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
+			            "<text x='56' y='49' font-size='13' text-anchor='middle' fill='#636366'>&#8211;</text>",
 			            "<text x='56' y='50' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='104' y='80' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
@@ -852,7 +852,7 @@ table Metrics
 	measure 'Cal Colour Month' =
 			VAR Band = [Cal Band Month]
 			RETURN
-			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E6E9F1", 2, "#BCC1D2", 3, "#7C8598", 4, "#3E4A66", 5, "#111F38", "#F4F6FA"))
+			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E5E5EA", 2, "#C7C7CC", 3, "#636366", 4, "#3A3A3C", 5, "#000000", "#F5F5F7"))
 		displayFolder: Calendar page
 		lineageTag: cacb7a65-a9d1-5355-9b8b-8d17d46aeaac
 
@@ -862,7 +862,7 @@ table Metrics
 			VAR Band = [Cal Band Month]
 			VAR V = [Sales]
 			VAR N = [Orders]
-			VAR Fg = SWITCH(TRUE(), Band = 0, "#667284", Band >= 3, "#FFFFFF", "#0A0917")
+			VAR Fg = SWITCH(TRUE(), Band = 0, "#636366", Band >= 3, "#FFFFFF", "#000000")
 			VAR Bg = [Cal Colour Month]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='266' height='138' viewBox='0 0 266 138' font-family='Segoe UI, sans-serif'>"
@@ -870,7 +870,7 @@ table Metrics
 			        & "<text x='8' y='17' font-size='11.5' font-weight='600' fill='" & Fg & "' opacity='0.85'>" & SELECTEDVALUE('Date'[Month Short]) & "</text>"
 			        & IF(
 			            Band = 0,
-			            "<text x='133' y='74' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
+			            "<text x='133' y='74' font-size='13' text-anchor='middle' fill='#636366'>&#8211;</text>",
 			            "<text x='133' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='258' y='130' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
@@ -901,7 +901,7 @@ table Metrics
 	measure 'Cal Colour Quarter' =
 			VAR Band = [Cal Band Quarter]
 			RETURN
-			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E6E9F1", 2, "#BCC1D2", 3, "#7C8598", 4, "#3E4A66", 5, "#111F38", "#F4F6FA"))
+			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E5E5EA", 2, "#C7C7CC", 3, "#636366", 4, "#3A3A3C", 5, "#000000", "#F5F5F7"))
 		displayFolder: Calendar page
 		lineageTag: cb66dee3-6237-5565-bbbb-c29f8fe7c08f
 
@@ -911,7 +911,7 @@ table Metrics
 			VAR Band = [Cal Band Quarter]
 			VAR V = [Sales]
 			VAR N = [Orders]
-			VAR Fg = SWITCH(TRUE(), Band = 0, "#667284", Band >= 3, "#FFFFFF", "#0A0917")
+			VAR Fg = SWITCH(TRUE(), Band = 0, "#636366", Band >= 3, "#FFFFFF", "#000000")
 			VAR Bg = [Cal Colour Quarter]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='196' height='138' viewBox='0 0 196 138' font-family='Segoe UI, sans-serif'>"
@@ -919,7 +919,7 @@ table Metrics
 			        & "<text x='8' y='17' font-size='11.5' font-weight='600' fill='" & Fg & "' opacity='0.85'>" & SELECTEDVALUE('Date'[Quarter Year]) & "</text>"
 			        & IF(
 			            Band = 0,
-			            "<text x='98' y='74' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
+			            "<text x='98' y='74' font-size='13' text-anchor='middle' fill='#636366'>&#8211;</text>",
 			            "<text x='98' y='75' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='188' y='130' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
@@ -950,7 +950,7 @@ table Metrics
 	measure 'Cal Colour Year' =
 			VAR Band = [Cal Band Year]
 			RETURN
-			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E6E9F1", 2, "#BCC1D2", 3, "#7C8598", 4, "#3E4A66", 5, "#111F38", "#F4F6FA"))
+			    IF(NOT ISBLANK(Band), SWITCH(Band, 1, "#E5E5EA", 2, "#C7C7CC", 3, "#636366", 4, "#3A3A3C", 5, "#000000", "#F5F5F7"))
 		displayFolder: Calendar page
 		lineageTag: 8af52236-ca99-5bca-a2ec-0c262cc519a9
 
@@ -960,7 +960,7 @@ table Metrics
 			VAR Band = [Cal Band Year]
 			VAR V = [Sales]
 			VAR N = [Orders]
-			VAR Fg = SWITCH(TRUE(), Band = 0, "#667284", Band >= 3, "#FFFFFF", "#0A0917")
+			VAR Fg = SWITCH(TRUE(), Band = 0, "#636366", Band >= 3, "#FFFFFF", "#000000")
 			VAR Bg = [Cal Colour Year]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='196' height='230' viewBox='0 0 196 230' font-family='Segoe UI, sans-serif'>"
@@ -968,7 +968,7 @@ table Metrics
 			        & "<text x='8' y='17' font-size='11.5' font-weight='600' fill='" & Fg & "' opacity='0.85'>" & FORMAT(SELECTEDVALUE('Date'[Year]), "0") & "</text>"
 			        & IF(
 			            Band = 0,
-			            "<text x='98' y='120' font-size='13' text-anchor='middle' fill='#667284'>&#8211;</text>",
+			            "<text x='98' y='120' font-size='13' text-anchor='middle' fill='#636366'>&#8211;</text>",
 			            "<text x='98' y='121' font-size='17' font-weight='700' text-anchor='middle' fill='" & Fg & "'>" & Fmt.ShortMoney(V) & "</text>"
 			                & "<text x='188' y='222' font-size='10.5' text-anchor='end' fill='" & Fg & "' opacity='0.8'>" & FORMAT(N, "#,0") & IF(N = 1, " order", " orders") & "</text>"
 			        )
@@ -993,7 +993,7 @@ table Metrics
 		lineageTag: dacf71e7-5f76-52c7-8564-f2d75dc75bda
 
 	/// Weekends in slate on the weekday bars.
-	measure 'Cal Weekday Colour' = IF(SELECTEDVALUE('Date'[Is Weekend]) = "Yes", "#7C8598", "#111F38")
+	measure 'Cal Weekday Colour' = IF(SELECTEDVALUE('Date'[Is Weekend]) = "Yes", "#8E8E93", "#000000")
 		displayFolder: Calendar page
 		lineageTag: 270b7d4b-a91b-5a4c-b5a8-8a4158f739f0
 
@@ -1015,14 +1015,14 @@ table Metrics
 			    )
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & NoteText & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
-			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='24' r='18'/></g><g stroke='#FF6A00'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Cur) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & NoteText & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='114' font-size='11.5' fill='#3A3A3C'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT([Orders], "#,0") & "</text>"
+			    & "<text x='16' y='134' font-size='11.5' fill='#3A3A3C'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg)
@@ -1044,14 +1044,14 @@ table Metrics
 			    )
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & NoteText & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
-			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='24' r='18'/></g><g stroke='#FF6A00'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Cur) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & NoteText & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='114' font-size='11.5' fill='#3A3A3C'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT([Orders], "#,0") & "</text>"
+			    & "<text x='16' y='134' font-size='11.5' fill='#3A3A3C'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month]))
@@ -1066,14 +1066,14 @@ table Metrics
 			VAR YearCount = COUNTROWS(VALUES('Date'[Year]))
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><circle cx='24' cy='24' r='18'/></g><g stroke='#C9A227'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Cur) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & "All " & YearCount & " years - nothing earlier to compare with" & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='114' font-size='11.5' fill='#4A5768'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT([Orders], "#,0") & "</text>"
-			    & "<text x='16' y='134' font-size='11.5' fill='#4A5768'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "SALES IN VIEW" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><circle cx='24' cy='24' r='18'/></g><g stroke='#FF6A00'><g transform='translate(24 24) scale(1.7)'><path d='M3.4 -2.6c-.6-1.2-1.8-1.9-3.4-1.9-2 0-3.4 1-3.4 2.4 0 3.3 6.8 1.5 6.8 4.9 0 1.5-1.4 2.5-3.4 2.5-1.7 0-3-.8-3.6-2'/><path d='M0 -6.4v12.8'/></g></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Cur) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & "All " & YearCount & " years - nothing earlier to compare with" & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='114' font-size='11.5' fill='#3A3A3C'>" & "Orders" & "</text><text x='460' y='114' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT([Orders], "#,0") & "</text>"
+			    & "<text x='16' y='134' font-size='11.5' fill='#3A3A3C'>" & "Average order" & "</text><text x='460' y='134' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & "$" & FORMAT([Average Order Value], "#,0") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
@@ -1090,15 +1090,15 @@ table Metrics
 			VAR Quiet = DaysAll - [Cal Trading Days]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BUSIEST DAY" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & FORMAT(BestDate, "ddd d mmmm yyyy") & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per trading day" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney([Avg Sales per Trading Day]) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Days with no orders" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Quiet & " of " & DaysAll & "</text>"
-			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Busiest day&apos;s share of the month" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "BUSIEST DAY" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#FF6A00'><path d='M16 30l5 5 10-10'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Best) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & FORMAT(BestDate, "ddd d mmmm yyyy") & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#3A3A3C'>" & "Average per trading day" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Fmt.ShortMoney([Avg Sales per Trading Day]) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#3A3A3C'>" & "Days with no orders" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Quiet & " of " & DaysAll & "</text>"
+			    & "<text x='16' y='145' font-size='11.5' fill='#3A3A3C'>" & "Busiest day&apos;s share of the month" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg)
@@ -1116,15 +1116,15 @@ table Metrics
 			VAR WorstName = MINX(FILTER(Pool, [@v] = Worst), 'Date'[Month Short])
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST MONTH" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & BestName & " " & MAX('Date'[Year]) & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per month" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Smallest month" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & WorstName & " &#183; " & Fmt.ShortMoney(Worst) & "</text>"
-			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Biggest month&apos;s share of the year" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "BIGGEST MONTH" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#FF6A00'><path d='M16 30l5 5 10-10'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Best) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & BestName & " " & MAX('Date'[Year]) & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#3A3A3C'>" & "Average per month" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#3A3A3C'>" & "Smallest month" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & WorstName & " &#183; " & Fmt.ShortMoney(Worst) & "</text>"
+			    & "<text x='16' y='145' font-size='11.5' fill='#3A3A3C'>" & "Biggest month&apos;s share of the year" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT(DIVIDE(Best, [Sales]), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month]))
@@ -1141,15 +1141,15 @@ table Metrics
 			VAR AllSales = [Sales]
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST QUARTER" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & BestName & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per quarter" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE(AllSales, COUNTROWS(Pool))) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & "Q4 share of all sales" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q4"), AllSales), "0.0%") & "</text>"
-			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & "Q1 share of all sales" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q1"), AllSales), "0.0%") & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "BIGGEST QUARTER" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#FF6A00'><path d='M16 30l5 5 10-10'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Best) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & BestName & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#3A3A3C'>" & "Average per quarter" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Fmt.ShortMoney(DIVIDE(AllSales, COUNTROWS(Pool))) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#3A3A3C'>" & "Q4 share of all sales" & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q4"), AllSales), "0.0%") & "</text>"
+			    & "<text x='16' y='145' font-size='11.5' fill='#3A3A3C'>" & "Q1 share of all sales" & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & FORMAT(DIVIDE(CALCULATE([Sales], 'Date'[Quarter] = "Q1"), AllSales), "0.0%") & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
@@ -1173,15 +1173,15 @@ table Metrics
 			VAR ChangeSecond = DIVIDE(SalesSecond - SalesFirst, SalesFirst)
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='476' height='152' viewBox='0 0 476 152' font-family='Segoe UI, sans-serif'>"
-			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E3E7EF'/><rect width='3' height='152' fill='#C9A227'/>"
-			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#667284' letter-spacing='0.4'>" & "BIGGEST YEAR" & "</text>"
-			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#111F38'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#C9A227'><path d='M16 30l5 5 10-10'/></g></g></g>"
-			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#0A0917'>" & Fmt.ShortMoney(Best) & "</text>"
-			    & "<text x='16' y='77' font-size='11.5' fill='#667284'>" & FORMAT(BestYear, "0") & "</text>"
-			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E3E7EF'/>"
-			    & "<text x='16' y='111' font-size='11.5' fill='#4A5768'>" & "Average per year" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
-			    & "<text x='16' y='128' font-size='11.5' fill='#4A5768'>" & YearLast & " on " & (YearLast - 1) & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Svg.ChangeTspan(ChangeLast) & "</text>"
-			    & "<text x='16' y='145' font-size='11.5' fill='#4A5768'>" & (YearFirst + 1) & " on " & YearFirst & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#0A0917'>" & Svg.ChangeTspan(ChangeSecond) & "</text>"
+			    & "<rect x='0.5' y='0.5' width='475' height='151' rx='4' fill='#FFFFFF' stroke='#E5E5EA'/><rect width='3' height='152' fill='#FF6A00'/>"
+			    & "<text x='16' y='24' font-size='11' font-weight='700' fill='#636366' letter-spacing='0.4'>" & "BIGGEST YEAR" & "</text>"
+			    & "<g transform='translate(16 33) scale(0.625)'><g fill='none' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'><g stroke='#000000'><rect x='6' y='9' width='36' height='33' rx='3'/><path d='M6 18h36M15 5v8M33 5v8'/></g><g stroke='#FF6A00'><path d='M16 30l5 5 10-10'/></g></g></g>"
+			    & "<text x='56' y='58' font-size='28' font-weight='700' fill='#000000'>" & Fmt.ShortMoney(Best) & "</text>"
+			    & "<text x='16' y='77' font-size='11.5' fill='#636366'>" & FORMAT(BestYear, "0") & "</text>"
+			    & "<line x1='16' y1='90' x2='460' y2='90' stroke='#E5E5EA'/>"
+			    & "<text x='16' y='111' font-size='11.5' fill='#3A3A3C'>" & "Average per year" & "</text><text x='460' y='111' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Fmt.ShortMoney(DIVIDE([Sales], COUNTROWS(Pool))) & "</text>"
+			    & "<text x='16' y='128' font-size='11.5' fill='#3A3A3C'>" & YearLast & " on " & (YearLast - 1) & "</text><text x='460' y='128' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Svg.ChangeTspan(ChangeLast) & "</text>"
+			    & "<text x='16' y='145' font-size='11.5' fill='#3A3A3C'>" & (YearFirst + 1) & " on " & YearFirst & "</text><text x='460' y='145' font-size='11.5' font-weight='600' text-anchor='end' fill='#000000'>" & Svg.ChangeTspan(ChangeSecond) & "</text>"
 			    & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg), REMOVEFILTERS('Date'[Month], 'Date'[Year]))
@@ -1300,9 +1300,9 @@ table Metrics
 	measure 'Cal Legend' =
 			VAR Svg =
 			    "<svg xmlns='http://www.w3.org/2000/svg' width='520' height='20' viewBox='0 0 520 20' font-family='Segoe UI, sans-serif'>"
-			        & "<text x='0' y='14' font-size='11' fill='#667284'>Quieter</text><rect x='52' y='5' width='26' height='10' rx='1' fill='#E6E9F1'/><rect x='84' y='5' width='26' height='10' rx='1' fill='#BCC1D2'/><rect x='116' y='5' width='26' height='10' rx='1' fill='#7C8598'/><rect x='148' y='5' width='26' height='10' rx='1' fill='#3E4A66'/><rect x='180' y='5' width='26' height='10' rx='1' fill='#111F38'/>"
-			        & "<text x='214' y='14' font-size='11' fill='#667284'>Busier</text>"
-			        & "<text x='270' y='14' font-size='11' fill='#667284'>Shade = fifths of the cells shown &#183; &#8211; no orders</text>"
+			        & "<text x='0' y='14' font-size='11' fill='#636366'>Quieter</text><rect x='52' y='5' width='26' height='10' rx='1' fill='#E5E5EA'/><rect x='84' y='5' width='26' height='10' rx='1' fill='#C7C7CC'/><rect x='116' y='5' width='26' height='10' rx='1' fill='#636366'/><rect x='148' y='5' width='26' height='10' rx='1' fill='#3A3A3C'/><rect x='180' y='5' width='26' height='10' rx='1' fill='#000000'/>"
+			        & "<text x='214' y='14' font-size='11' fill='#636366'>Busier</text>"
+			        & "<text x='270' y='14' font-size='11' fill='#636366'>Shade = fifths of the cells shown &#183; &#8211; no orders</text>"
 			        & "</svg>"
 			RETURN
 			    Svg.DataUri(Svg)

@@ -25,8 +25,8 @@ USD = "\\$#,0"
 PCT = "0.0%"
 INT = "#,0"
 
-GOOD, BAD, INK, BODY, MUTED, RULE, GOLD, NAVY = (
-    "#1E7A4C", "#B3261E", "#0A0917", "#4A5768", "#667284", "#E3E7EF", "#C9A227", "#111F38")
+GOOD, BAD, INK, BODY, MUTED, RULE, ACCENT, INK_FILL = (
+    "#1E7A4C", "#B3261E", "#000000", "#3A3A3C", "#636366", "#E5E5EA", "#FF6A00", "#000000")
 
 TOP_N = 8
 FOLDER = "Revenue page"
@@ -100,7 +100,7 @@ def pool(column: str, selected: bool = False) -> str:
 
 def ring(cx: int, cy: int, r: int, share: str, colour: str, over: str | None = None) -> str:
     """DAX expression for an SVG ring gauge: a grey track, `share` (0-1) in `colour`, and an
-    optional `over` share drawn on top in gold for the part above 100%."""
+    optional `over` share drawn on top in orange for the part above 100%."""
     def arc(s: str, col: str) -> str:
         return (
             f'IF({s} > 0, "<path d=\'M{cx},{cy - r} A{r},{r} 0 " & IF({s} > 0.5, "1", "0") & " 1 " & '
@@ -110,7 +110,7 @@ def ring(cx: int, cy: int, r: int, share: str, colour: str, over: str | None = N
         )
     out = f'"<circle cx=\'{cx}\' cy=\'{cy}\' r=\'{r}\' stroke=\'{RULE}\' stroke-width=\'7\' fill=\'none\'/>" & {arc(share, colour)}'
     if over:
-        out += f" & {arc(over, GOLD)}"
+        out += f" & {arc(over, ACCENT)}"
     return out
 
 
@@ -124,7 +124,7 @@ def card(label: str, value: str, note: str, row1: tuple[str, str, str], row2: tu
                 f'<text x=\'320\' y=\'{y}\' font-size=\'11.5\' font-weight=\'600\' text-anchor=\'end\' fill=\'" & {r[2]} & "\'>" & {r[1]} & "</text>"')
     return "\n".join([
         f'"<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'336\' height=\'140\' viewBox=\'0 0 336 140\' font-family=\'Segoe UI, sans-serif\'>"',
-        f'& "<rect x=\'0.5\' y=\'0.5\' width=\'335\' height=\'139\' rx=\'4\' fill=\'#FFFFFF\' stroke=\'{RULE}\'/><rect width=\'3\' height=\'140\' fill=\'{GOLD}\'/>"',
+        f'& "<rect x=\'0.5\' y=\'0.5\' width=\'335\' height=\'139\' rx=\'4\' fill=\'#FFFFFF\' stroke=\'{RULE}\'/><rect width=\'3\' height=\'140\' fill=\'{ACCENT}\'/>"',
         f'& "<text x=\'16\' y=\'24\' font-size=\'11\' font-weight=\'700\' fill=\'{MUTED}\' letter-spacing=\'0.4\'>" & {label} & "</text>"',
         *([f'& "<g transform=\'translate(16 33) scale(0.625)\'>{milestone_icons.markup(icon)}</g>"'] if icon else []),
         f'& "<text x=\'{56 if icon else 16}\' y=\'58\' font-size=\'28\' font-weight=\'700\' fill=\'{INK}\'>" & {value} & "</text>"',
@@ -390,7 +390,7 @@ VAR Svg =
     f'{pct("SP")} & " on " & C & " (" & {money("SC")} & ")"',
     ('"Orders " & FORMAT([Orders], "#,0")', pct("OP"), tone("OP")),
     ('"Average order " & ' + money("[Average Order Value]"), pct("AP"), tone("AP")),
-    ring(286, 42, 26, "MIN(Ratio, 1)", NAVY, "Ratio - 1")
+    ring(286, 42, 26, "MIN(Ratio, 1)", INK_FILL, "Ratio - 1")
     + f' & "<text x=\'286\' y=\'47\' font-size=\'13\' font-weight=\'700\' text-anchor=\'middle\' fill=\'{INK}\'>" & FORMAT(Ratio, "0%") & "</text>"',
     icon="coin",
 ), 1)}
@@ -398,7 +398,7 @@ VAR NoComparison = {no_comparison_card('SALES')}
 RETURN
     {svg_uri("IF([Comparison Available], Svg, NoComparison)")}""", 0), None,
         "KPI card as one SVG: sales, the change on the comparison year, and a ring showing sales\n"
-        "as a share of the comparison, the part above 100% in gold.", category="ImageUrl"))
+        "as a share of the comparison, the part above 100% in orange.", category="ImageUrl"))
 
     cust_pool = pool("Customer[Customer]")
     out.append(M("Card Customers", f"""
@@ -420,7 +420,7 @@ VAR Svg =
     '"of " & FORMAT(InPlay, "#,0") & " who bought in either year"',
     ('"Biggest gain &#183; " & LEFT(BestName, 24)', money("BestValue", True), tone("BestValue")),
     ('"Biggest fall &#183; " & LEFT(WorstName, 24)', money("WorstValue", True), tone("WorstValue")),
-    ring(286, 42, 26, "Share", NAVY)
+    ring(286, 42, 26, "Share", INK_FILL)
     + f' & "<text x=\'286\' y=\'47\' font-size=\'13\' font-weight=\'700\' text-anchor=\'middle\' fill=\'{INK}\'>" & FORMAT(Share, "0%") & "</text>"',
     icon="people",
 ), 1)}

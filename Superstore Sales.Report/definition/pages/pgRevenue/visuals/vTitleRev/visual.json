@@ -110,7 +110,7 @@
                     "value": "Revenue against the comparison year",
                     "textStyle": {
                       "fontSize": "22pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   }

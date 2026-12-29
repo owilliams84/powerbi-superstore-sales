@@ -35,27 +35,28 @@ ASSETS = ROOT / "etl" / "assets"
 CANVAS_W, CANVAS_H = 1440, 900
 
 # --------------------------------------------------------------------------------------------
-# Palette: milestonebi.com's own tokens. Near-black indigo for text and the brand band, gold for
+# Palette: milestonebi.com's own tokens. Black for text and the brand band, orange for
 # the accent, and the site's greys for everything that should recede.
 # --------------------------------------------------------------------------------------------
-PAPER = "#F4F6FA"
+PAPER = "#F5F5F7"
 CARD = "#FFFFFF"
-RULE = "#E3E7EF"
-INK = "#0A0917"       # headlines, and the brand band
-BODY = "#4A5768"
-MUTED = "#667284"     # axis labels, captions
-GOLD = "#C9A227"      # the accent, on both grounds
-GOLD_TEXT = "#8A6D14" # gold at text weight, readable on white
-NAVY = "#111F38"      # the logo's navy - the primary series fill
-SLATE = "#7C8598"     # third series
-LIGHT = "#BCC1D2"     # fourth series, and 'everything else'
+RULE = "#E5E5EA"
+INK = "#000000"       # headlines, and the brand band
+BODY = "#3A3A3C"
+MUTED = "#636366"     # axis labels, captions
+ACCENT = "#FF6A00"      # the accent, on both grounds
+ACCENT_TEXT = "#C2410C" # orange at text weight, readable on white
+INK_FILL = "#000000"      # the main fill - the primary series fill
+SLATE = "#8E8E93"     # third series
+LIGHT = "#C7C7CC"     # fourth series, and 'everything else'
+WORDMARK = "#999AA1"   # the "BI" in the wordmark; the logo's dot is the only gold left
 GOOD = "#1E7A4C"
 BAD = "#B3261E"
 
 # report_help draws the About and How to use pages with milestone_pbir's helpers, whose tokens
 # are this palette already; set here so a change to the palette above reaches those pages too.
 mp.PAPER, mp.CARD, mp.RULE, mp.INK, mp.BODY, mp.MUTED = PAPER, CARD, RULE, INK, BODY, MUTED
-mp.GOLD, mp.GOLD_TEXT, mp.NAVY, mp.SLATE, mp.LIGHT, mp.GOOD, mp.BAD = GOLD, GOLD_TEXT, NAVY, SLATE, LIGHT, GOOD, BAD
+mp.ACCENT, mp.ACCENT_TEXT, mp.INK_FILL, mp.SLATE, mp.LIGHT, mp.GOOD, mp.BAD = ACCENT, ACCENT_TEXT, INK_FILL, SLATE, LIGHT, GOOD, BAD
 
 THEME_NAME = "MilestoneTheme.json"
 MARK_NAME = "MilestoneMark.svg"
@@ -242,11 +243,16 @@ def no_labels() -> list:
     return [{"properties": {"show": lit(False)}}]
 
 
-def data_labels(size: float = 8.5, units: str = "1", colour_hex: str = BODY) -> list:
-    return [{"properties": {
+def data_labels(size: float = 8.5, units: str = "1", colour_hex: str = BODY, position: str | None = None) -> list:
+    """Data labels. Left alone, Desktop moves the longest bar's label inside the bar, where grey text
+    disappears; position="OutsideEnd" keeps every label beside its bar."""
+    props = {
         "show": lit(True), "fontSize": lit(size), "color": colour(colour_hex),
         "labelDisplayUnits": lit(units),
-    }}]
+    }
+    if position:
+        props["labelPosition"] = lit(position)
+    return [{"properties": props}]
 
 
 def series_colour(mapping: dict[str, str]) -> list:
@@ -331,7 +337,7 @@ def kpi_card(name: str, x: int, y: int, w: int, h: int, z: int, measures: list[d
                 "horizontalAlignment": lit("Left"),
             }, "selector": {"id": "default"}}],
             "accentBar": [{"properties": {
-                "show": lit(True), "color": colour(GOLD), "width": lit(3),
+                "show": lit(True), "color": colour(ACCENT), "width": lit(3),
             }, "selector": {"id": "default"}}],
         },
         filters=filters,
@@ -419,18 +425,18 @@ def masthead(slug: str, title: str, standfirst: str | None, ref: str) -> list[di
     orientation. 'slug' names the containers and must be filesystem-safe. A page whose standfirst
     is a measure passes None and places a dynamic_text() instead."""
     return [
-        # The band is a textbox with a navy background - a shape would do the same, and this is
+        # The band is a textbox with a black background - a shape would do the same, and this is
         # one fewer visual type to get right. The mark sits on top of it.
         textbox(f"vBand{slug}", 0, 0, CANVAS_W, 60, 50, [
             [{"text": "", "size": 6, "color": INK}],
         ], background=INK),
-        image(f"vMark{slug}", 24, 12, 44, 38, 60, MARK_NAME),
-        textbox(f"vWordmark{slug}", 76, 15, 260, 32, 70, [
+        image(f"vMark{slug}", 24, 15, 60, 30, 60, MARK_NAME),
+        textbox(f"vWordmark{slug}", 84, 15, 260, 32, 70, [
             [{"text": "Milestone ", "size": 15, "color": CARD, "bold": True},
-             {"text": "BI", "size": 15, "color": GOLD, "bold": True}],
+             {"text": "BI", "size": 15, "color": WORDMARK, "bold": True}],
         ]),
         textbox(f"vRef{slug}", 1016, 22, 400, 22, 80, [
-            [{"text": ref, "size": 8, "color": GOLD, "bold": True, "family": "Consolas",
+            [{"text": ref, "size": 8, "color": ACCENT, "bold": True, "family": "Consolas",
               "spacing": "2px", "align": "right"}],
         ]),
         textbox(f"vTitle{slug}", 24, 74, 900, 40, 90, [
@@ -489,7 +495,7 @@ def dynamic_text(name: str, x: int, y: int, w: int, h: int, z: int, measure_name
                              fontColor=colour(color), bold=lit(bold), titleWrap=lit(True),
                              alignment=lit(align))
     node = visual(name, "shape", x, y, w, h, z, container=container)
-    # show=false alone left the theme's navy fill painted under the text; a fully transparent
+    # show=false alone left the theme's black fill painted under the text; a fully transparent
     # fill, set both bare and on the default selector, is what actually clears it.
     clear_fill = {"show": lit(True), "fillColor": colour(PAPER), "transparency": lit(100.0)}
     no_line = {"show": lit(False)}
@@ -649,11 +655,11 @@ def toggle_bookmarks(page_name: str, prefix: str, display: str, visuals: list[di
     return [one("Open", False), one("Closed", True)]
 
 
-YEAR_COLOURS = {2021: LIGHT, 2022: SLATE, 2023: GOLD, 2024: NAVY}
-CATEGORY_COLOURS = {"Technology": NAVY, "Furniture": GOLD, "Office Supplies": SLATE}
-SEGMENT_COLOURS = {"Consumer": NAVY, "Corporate": GOLD, "Home Office": SLATE}
-REGION_COLOURS = {"West": NAVY, "East": GOLD, "Central": SLATE, "South": LIGHT}
-SHIP_COLOURS = {"Same Day": GOLD, "First Class": NAVY, "Second Class": SLATE,
+YEAR_COLOURS = {2021: LIGHT, 2022: SLATE, 2023: ACCENT, 2024: INK_FILL}
+CATEGORY_COLOURS = {"Technology": INK_FILL, "Furniture": ACCENT, "Office Supplies": SLATE}
+SEGMENT_COLOURS = {"Consumer": INK_FILL, "Corporate": ACCENT, "Home Office": SLATE}
+REGION_COLOURS = {"West": INK_FILL, "East": ACCENT, "Central": SLATE, "South": LIGHT}
+SHIP_COLOURS = {"Same Day": ACCENT, "First Class": INK_FILL, "Second Class": SLATE,
                 "Standard Class": LIGHT}
 
 # Slicer geometry, shared so the top right of every page lines up.
@@ -833,8 +839,8 @@ def page_products() -> tuple[dict, list[dict]]:
                               secEnd=lit(1.0), secLabelColor=colour(MUTED), secFontSize=lit(8.5),
                               secShowAxisTitle=lit(False)),
             "legend": legend(), "labels": no_labels(),
-            "dataPoint": series_colour({"Metrics.Sales": NAVY,
-                                        "select": GOLD}),
+            "dataPoint": series_colour({"Metrics.Sales": INK_FILL,
+                                        "select": ACCENT}),
             "lineStyles": [{"properties": {"strokeWidth": lit(2), "showMarker": lit(True),
                                            "markerSize": lit(3)}}],
         },
@@ -854,7 +860,7 @@ def page_products() -> tuple[dict, list[dict]]:
         objects={
             "categoryAxis": axis(size=8.0), "valueAxis": axis(gridlines=True),
             "legend": legend(False), "labels": data_labels(size=8.0),
-            "dataPoint": obj(fill=colour(NAVY)),
+            "dataPoint": obj(fill=colour(INK_FILL)),
         },
         container=chrome("Change on the prior year, by sub-category",
                          "Blank when the year slicer is cleared - a four-year total has no prior year"),
@@ -928,9 +934,11 @@ def page_customers() -> tuple[dict, list[dict]]:
         },
         objects={
             "categoryAxis": axis(), "valueAxis": axis(gridlines=True), "legend": legend(),
-            "labels": data_labels(size=8.0),
-            "dataPoint": series_colour({"Metrics.Returning Customers": NAVY,
-                                        "Metrics.New Customers": GOLD}),
+            # The labels sit inside the columns: white on black, black on orange.
+            "labels": data_labels(size=8.0) + [obj_for("Metrics.Returning Customers", color=colour(CARD)),
+                                               obj_for("Metrics.New Customers", color=colour(INK))],
+            "dataPoint": series_colour({"Metrics.Returning Customers": INK_FILL,
+                                        "Metrics.New Customers": ACCENT}),
         },
         container=chrome("Active customers by year, new against returning",
                          "New means a first ever order in that year"),
@@ -982,7 +990,7 @@ def page_customers() -> tuple[dict, list[dict]]:
         objects={
             "categoryAxis": axis(), "valueAxis": axis(gridlines=True), "legend": legend(False),
             "labels": data_labels(),
-            "dataPoint": obj(fill=colour(NAVY)),
+            "dataPoint": obj(fill=colour(INK_FILL)),
         },
         container=chrome("Customers by lifetime order count", "Bands are lifetime, the count follows the year"),
     ))
@@ -1047,7 +1055,7 @@ def page_geography() -> tuple[dict, list[dict]]:
         objects={
             "categoryAxis": axis(size=8.0), "valueAxis": axis(gridlines=True),
             "legend": legend(False), "labels": no_labels(),
-            "dataPoint": obj(fill=colour(NAVY)),
+            "dataPoint": obj(fill=colour(INK_FILL)),
         },
         container=chrome("States ranked by sales", "Scroll for all 49"),
     ))
@@ -1138,7 +1146,7 @@ def page_geography() -> tuple[dict, list[dict]]:
         objects={
             "categoryAxis": axis(size=8.0), "valueAxis": axis(gridlines=True),
             "legend": legend(False), "labels": no_labels(),
-            "dataPoint": obj(fill=colour(GOLD)),
+            "dataPoint": obj(fill=colour(ACCENT)),
         },
         container=chrome("Cities ranked by sales", "Scroll for all 529"),
     ))
@@ -1239,7 +1247,7 @@ def page_revenue() -> tuple[dict, list[dict]]:
             "categoryAxis": axis(), "valueAxis": axis(gridlines=True, labelDisplayUnits=lit(1000)),
             "legend": legend(position="Top"),
             "labels": no_labels(),
-            "dataPoint": series_colour({"Metrics.Sales Line": NAVY, "Metrics.Comparison Line": SLATE}),
+            "dataPoint": series_colour({"Metrics.Sales Line": INK_FILL, "Metrics.Comparison Line": SLATE}),
             "lineStyles": [
                 {"properties": {"strokeWidth": lit(2), "showMarker": lit(False), "lineStyle": lit("solid")}},
                 obj_for("Metrics.Comparison Line", lineStyle=lit("dashed"), strokeWidth=lit(2)),
@@ -1386,7 +1394,7 @@ def weekday_bars(view: str) -> dict:
         objects={
             "categoryAxis": axis(), "valueAxis": [{"properties": {"show": lit(False), "showAxisTitle": lit(False)}}],
             "legend": legend(False),
-            "labels": data_labels(size=8.5, units=1),
+            "labels": data_labels(size=8.5, units=1, position="OutsideEnd"),
             "dataPoint": [{"properties": {"fill": {"solid": {"color": mexpr("Cal Weekday Colour")}}},
                            "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}],
         },
@@ -1726,9 +1734,9 @@ HELP = rh.ReportInfo(
     colour_notes=[
         "Green and red only show change against a comparison year, never size.",
         "A segment, category, region or ship mode keeps one colour on every chart that splits by it.",
-        "Overview's monthly lines: 2024 navy, 2023 gold, 2022 slate, 2021 light grey.",
-        "Calendar shade is a rank in five bands, pale to navy. Weekends are slate in the weekday bars.",
-        "Revenue: the selected year is solid navy, the comparison year dashed slate.",
+        "Overview's monthly lines: 2024 black, 2023 orange, 2022 slate, 2021 light grey.",
+        "Calendar shade is a rank in five bands, pale to black. Weekends are slate in the weekday bars.",
+        "Revenue: the selected year is solid black, the comparison year dashed slate.",
     ],
 )
 
@@ -1762,7 +1770,7 @@ def theme() -> dict:
     return {
         # Desktop caches themes by name, and the name must match the filename exactly.
         "name": THEME_NAME,
-        "dataColors": [NAVY, GOLD, SLATE, LIGHT, GOOD, BAD, GOLD_TEXT, MUTED],
+        "dataColors": [INK_FILL, ACCENT, SLATE, LIGHT, GOOD, BAD, ACCENT_TEXT, MUTED],
         "background": PAPER,
         "foreground": BODY,
         "tableAccent": INK,

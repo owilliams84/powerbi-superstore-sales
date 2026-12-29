@@ -102,7 +102,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#667284'"
+                      "Value": "'#636366'"
                     }
                   }
                 }
@@ -174,7 +174,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#667284'"
+                      "Value": "'#636366'"
                     }
                   }
                 }
@@ -205,7 +205,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#4A5768'"
+                      "Value": "'#3A3A3C'"
                     }
                   }
                 }
@@ -215,6 +215,13 @@
               "expr": {
                 "Literal": {
                   "Value": "1L"
+                }
+              }
+            },
+            "labelPosition": {
+              "expr": {
+                "Literal": {
+                  "Value": "'OutsideEnd'"
                 }
               }
             }
@@ -347,7 +354,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E3E7EF'"
+                      "Value": "'#E5E5EA'"
                     }
                   }
                 }
@@ -404,7 +411,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#0A0917'"
+                      "Value": "'#000000'"
                     }
                   }
                 }
@@ -449,7 +456,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#667284'"
+                      "Value": "'#636366'"
                     }
                   }
                 }

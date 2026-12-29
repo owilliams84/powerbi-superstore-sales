@@ -110,7 +110,7 @@
                     "value": "Filters",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   }
@@ -122,7 +122,7 @@
                     "value": "Apply to every number on this page, cards included.",
                     "textStyle": {
                       "fontSize": "8.5pt",
-                      "color": "#667284"
+                      "color": "#636366"
                     }
                   }
                 ]
