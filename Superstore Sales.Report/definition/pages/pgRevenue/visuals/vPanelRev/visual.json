@@ -105,7 +105,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E3E7EF'"
+                      "Value": "'#E5E5EA'"
                     }
                   }
                 }
@@ -146,7 +146,7 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "6pt",
-                      "color": "#4A5768"
+                      "color": "#3A3A3C"
                     }
                   }
                 ]

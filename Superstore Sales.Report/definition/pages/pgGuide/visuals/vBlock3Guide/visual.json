@@ -105,7 +105,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E3E7EF'"
+                      "Value": "'#E5E5EA'"
                     }
                   }
                 }
@@ -146,7 +146,7 @@
                     "value": "What the colours mean",
                     "textStyle": {
                       "fontSize": "11.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   }
@@ -169,7 +169,7 @@
                     "value": "\u2022  ",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   },
@@ -177,7 +177,7 @@
                     "value": "Green and red only show change against a comparison year, never size.",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -188,7 +188,7 @@
                     "value": "\u2022  ",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   },
@@ -196,7 +196,7 @@
                     "value": "A segment, category, region or ship mode keeps one colour on every chart that splits by it.",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -207,15 +207,15 @@
                     "value": "\u2022  ",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": "Overview's monthly lines: 2024 navy, 2023 gold, 2022 slate, 2021 light grey.",
+                    "value": "Overview's monthly lines: 2024 black, 2023 orange, 2022 slate, 2021 light grey.",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -226,15 +226,15 @@
                     "value": "\u2022  ",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": "Calendar shade is a rank in five bands, pale to navy. Weekends are slate in the weekday bars.",
+                    "value": "Calendar shade is a rank in five bands, pale to black. Weekends are slate in the weekday bars.",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917"
+                      "color": "#000000"
                     }
                   }
                 ]
@@ -245,15 +245,15 @@
                     "value": "\u2022  ",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917",
+                      "color": "#000000",
                       "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": "Revenue: the selected year is solid navy, the comparison year dashed slate.",
+                    "value": "Revenue: the selected year is solid black, the comparison year dashed slate.",
                     "textStyle": {
                       "fontSize": "10.0pt",
-                      "color": "#0A0917"
+                      "color": "#000000"
                     }
                   }
                 ]

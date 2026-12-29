@@ -28,13 +28,13 @@ from revenue_measures import svg_uri
 USD = "\\$#,0"
 INT = "#,0"
 
-GOOD, BAD, INK, BODY, MUTED, RULE, GOLD, NAVY, SLATE, PAPER = (
-    "#1E7A4C", "#B3261E", "#0A0917", "#4A5768", "#667284", "#E3E7EF", "#C9A227", "#111F38",
-    "#7C8598", "#F4F6FA")
+GOOD, BAD, INK, BODY, MUTED, RULE, ACCENT, INK_FILL, SLATE, PAPER = (
+    "#1E7A4C", "#B3261E", "#000000", "#3A3A3C", "#636366", "#E5E5EA", "#FF6A00", "#000000",
+    "#8E8E93", "#F5F5F7")
 
-# Magnitude ramp, quiet to busy. Blue-greys to NAVY: green and red are kept for above/below a
+# Magnitude ramp, quiet to busy. Blue-greys to INK_FILL: green and red are kept for above/below a
 # comparison, and a quiet day is not a bad one.
-BANDS = ["#E6E9F1", "#BCC1D2", "#7C8598", "#3E4A66", "#111F38"]
+BANDS = ["#E5E5EA", "#C7C7CC", "#636366", "#3A3A3C", "#000000"]
 DARK_FROM = 3        # bands from here up take white text
 
 FOLDER = "Calendar page"
@@ -143,7 +143,7 @@ def card(label: str, value: str, note: str, rows: list[tuple[str, str]], icon: s
     ys = [111, 128, 145][:len(rows)] if len(rows) == 3 else [114, 134][:len(rows)]
     body = [
         f'"<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'{CARD_W}\' height=\'{CARD_H}\' viewBox=\'0 0 {CARD_W} {CARD_H}\' font-family=\'Segoe UI, sans-serif\'>"',
-        f'& "<rect x=\'0.5\' y=\'0.5\' width=\'{CARD_W - 1}\' height=\'{CARD_H - 1}\' rx=\'4\' fill=\'#FFFFFF\' stroke=\'{RULE}\'/><rect width=\'3\' height=\'{CARD_H}\' fill=\'{GOLD}\'/>"',
+        f'& "<rect x=\'0.5\' y=\'0.5\' width=\'{CARD_W - 1}\' height=\'{CARD_H - 1}\' rx=\'4\' fill=\'#FFFFFF\' stroke=\'{RULE}\'/><rect width=\'3\' height=\'{CARD_H}\' fill=\'{ACCENT}\'/>"',
         f'& "<text x=\'16\' y=\'24\' font-size=\'11\' font-weight=\'700\' fill=\'{MUTED}\' letter-spacing=\'0.4\'>" & {label} & "</text>"',
         *([f'& "<g transform=\'translate(16 33) scale(0.625)\'>{milestone_icons.markup(icon)}</g>"'] if icon else []),
         f'& "<text x=\'{56 if icon else 16}\' y=\'58\' font-size=\'28\' font-weight=\'700\' fill=\'{INK}\'>" & {value} & "</text>"',
@@ -186,7 +186,7 @@ def measures() -> list[dict]:
         M("Avg Sales per Trading Day", "DIVIDE([Sales], [Cal Trading Days])", USD,
           "Sales divided by the days that had orders, so a weekday is not marked down for the\n"
           "weeks it happened to be empty."),
-        M("Cal Weekday Colour", f'IF(SELECTEDVALUE(\'Date\'[Is Weekend]) = "Yes", "{SLATE}", "{NAVY}")', None,
+        M("Cal Weekday Colour", f'IF(SELECTEDVALUE(\'Date\'[Is Weekend]) = "Yes", "{SLATE}", "{INK_FILL}")', None,
           "Weekends in slate on the weekday bars."),
         M("Cal Month Label", "SELECTEDVALUE('Date'[Month], \"All months\") & \" \" & SELECTEDVALUE('Date'[Year], \"all years\")"),
     ]

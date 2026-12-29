@@ -107,7 +107,7 @@ on screen, 5 of 17 in 2024, so it stays true when the year or category changes.
 
 ## The report
 
-Six pages, 1440 × 900, in the Milestone BI palette (near-black indigo, gold, and the site's
+Six pages, 1440 × 900, in the Milestone BI palette (black, orange, and the site's
 greys), with the brand mark in a band across the top of every page.
 
 **00 About** and **00 How to use** open the report: what each page answers, with a button to it, the
@@ -181,7 +181,7 @@ same in the Service:
   wider than its image is still one block. Clicking a cell cross-filters the page like any matrix.
 - **Shade is a rank, not a scale.** Five bands, each cell placed by its position among the cells
   on screen. On a linear scale one $13k day turns the rest of the month the same pale blue. The
-  ramp runs pale to navy; green and red stay reserved for above and below a comparison.
+  ramp runs pale to black; green and red stay reserved for above and below a comparison.
 - **The four views are four matrices and four bookmarks.** Each bookmark shows its own matrix,
   cards, bars and standfirst, hides the other three, and carries no data state. Field parameters
   would do it in one matrix, but not in generated PBIR.
