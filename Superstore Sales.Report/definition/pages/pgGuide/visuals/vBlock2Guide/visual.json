@@ -186,7 +186,7 @@
                     }
                   },
                   {
-                    "value": "Year filters every figure; with nothing picked, the page covers all four years.",
+                    "value": "The cards and the area show the latest year in view; the table and the mix show them all.",
                     "textStyle": {
                       "fontSize": "10.0pt",
                       "color": "#000000"
@@ -205,7 +205,7 @@
                     }
                   },
                   {
-                    "value": "Click a segment, region or year to cross-filter the page; hover the bars for shares.",
+                    "value": "Click a year or a category to cross-filter the page. Pick 2021 and there is no year before it.",
                     "textStyle": {
                       "fontSize": "10.0pt",
                       "color": "#000000"

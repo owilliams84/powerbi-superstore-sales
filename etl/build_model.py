@@ -22,6 +22,7 @@ from pathlib import Path
 import calendar_measures
 import dictionary_model
 import model_functions
+import html_panels
 import revenue_measures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -598,6 +599,8 @@ def main() -> None:
         'annotation PBI_ProTooling = ["DevMode"]',
         "",
     ] + [f"ref table {q(t)}" for t in all_tables + ["Metrics"] + list(dictionary_model.TABLES)])
+
+    html_panels.install_model(DEFN, lambda *p: tag("html-panels", *p))
 
     rel_lines: list[str] = []
     for i, (name, frm, to) in enumerate(RELATIONSHIPS + dictionary_model.RELATIONSHIPS):

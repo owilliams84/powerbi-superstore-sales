@@ -114,8 +114,22 @@ greys), with the brand mark in a band across the top of every page.
 data and its caveats, and how to get around, filter and read the colours. Both are generated with the
 rest (`etl/report_help.py`); the coverage line is a hidden measure, `About Data Coverage`.
 
-**01 Overview**: headline figures, sales by month with one line per year, a year-by-year table,
-and sales by segment, category mix and region.
+**01 Overview**: headline cards against the year before, sales drawn as an area (orders across, average
+order up, one year laid over the next), and a year-by-year table. The area shows why sales moved: more
+orders, or bigger ones. Segment and region are on pages 03 and 04.
+
+The cards and the area are one DAX measure each, returning HTML.
+
+- **Drawn by [HTML Content Secure](https://html-content.com/)**, a free AppSource visual certified by
+  Microsoft: no scripts, nothing loaded from outside. Desktop downloads it when the report opens, so
+  the first open needs an internet connection.
+- **They do not sort, export or cross-filter.** The tables and slicers on the page are still native visuals.
+- **Each card is the latest twelve months in view against the twelve before**, so a slicer never leaves
+  a part-year compared with a full one. Where there is no earlier year the card says so.
+
+`etl/html_panels.py` holds the templates and the stylesheet. `etl/html_panels_preview.py` works every
+figure out again in pandas, draws the panels without Power BI and writes
+`etl/checks/verify_html_panels.dax`: 50 checks that the model returns exactly that HTML, for the slicer choices listed in the file.
 
 **02 Products**: sub-categories ranked with the cumulative share, change on the prior year (the
 year slicer defaults to 2024 so this has a prior year), every product ranked, and category by
@@ -223,10 +237,10 @@ metadata with `INFO.VIEW.MEASURES()` at refresh, so the page lists every measure
 description stored on it, its formula line by line, the measures and functions it is built from,
 and everything that calls it. Pick `Sales` and it says 58 other measures move if it changes.
 
-- 121 measures and 9 functions, all 130 with a written description. The build fails on a measure
+- 124 measures and 9 functions, all 133 with a written description. The build fails on a measure
   without one.
-- 286 calls between them, found in DAX by searching each formula for the other names. The same
-  parse written independently in Python finds the same 286.
+- 294 calls between them, found in DAX by searching each formula for the other names. The same
+  parse written independently in Python finds the same 294.
 - The formula is split into one row per line (`PATHITEM` over the line breaks) because a formula
   in a single cell cannot scroll.
 
@@ -271,6 +285,9 @@ powershell -File etl/refresh_model.ps1
 powershell -File etl/verify_measures.ps1
 python etl/verify_expected.py
 
+# Page 01's HTML panels: draw them, write the checks, then run the .dax in DAX query view
+python etl/html_panels_preview.py
+
 # The revenue page, for any year and comparison
 powershell -File etl/verify_revenue.ps1 -Year 2024 -Comparison "Two years earlier"
 python etl/revenue_expected.py 2024 2022
@@ -295,6 +312,10 @@ etl/build_star_schema.py          cleaning and dimensional build, with assertion
 etl/build_model.py                generates the TMDL semantic model
 etl/revenue_measures.py           the revenue page's measures, SVG cards and toggle tables
 etl/build_report.py               generates the PBIR report definition, theme, bookmarks and brand mark
+etl/html_panels.py                page 01's cards and sales area: templates, stylesheet, measures
+etl/html_panels_preview.py        the same panels from the CSVs, in pandas, and their DAX checks
+etl/milestone_html.py             shared helpers for HTML drawn by a DAX measure
+etl/milestone_kpi.py              the shared headline cards
 etl/report_help.py                the About and How to use pages, from the pages build_report.py just built
 etl/milestone_pbir.py             the Milestone report helpers report_help.py draws with
 etl/build_web_data.py             emits the compact JSON the milestonebi.com page reads
@@ -311,8 +332,8 @@ etl/verify_calendar.ps1           dumps every calendar cell out of the live mode
 etl/calendar_expected.py          the same cells from the CSVs, and the diff
 design/                           the HTML mockups the revenue and calendar pages were built from
 web/superstore-sales.json         the page's data - about 100x smaller than the star schema
-Superstore Sales.SemanticModel/   TMDL: 11 tables, 112 measures
-Superstore Sales.Report/          PBIR: 6 pages, 119 visuals, 6 bookmarks, theme, brand mark
+Superstore Sales.SemanticModel/   TMDL: 15 tables, 124 measures
+Superstore Sales.Report/          PBIR: 9 pages, 172 visuals, 6 bookmarks, theme, brand mark
 ```
 
 Both the model and the report are generated rather than hand-edited. TMDL is indentation-sensitive

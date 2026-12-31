@@ -20,6 +20,9 @@
       "type": "RegisteredResources"
     }
   },
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6865"
+  ],
   "objects": {
     "section": [
       {
@@ -74,11 +77,6 @@
           "type": "Image"
         },
         {
-          "name": "IconCoin.svg",
-          "path": "IconCoin.svg",
-          "type": "Image"
-        },
-        {
           "name": "IconPeople.svg",
           "path": "IconPeople.svg",
           "type": "Image"
@@ -86,11 +84,6 @@
         {
           "name": "IconPersonCoin.svg",
           "path": "IconPersonCoin.svg",
-          "type": "Image"
-        },
-        {
-          "name": "IconReceipt.svg",
-          "path": "IconReceipt.svg",
           "type": "Image"
         },
         {
