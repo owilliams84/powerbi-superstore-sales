@@ -212,7 +212,7 @@
                     }
                   },
                   {
-                    "value": "Overview's monthly lines: 2024 black, 2023 orange, 2022 slate, 2021 light grey.",
+                    "value": "On Overview, orange is the latest year in view, and grey or a dashed outline is the year before.",
                     "textStyle": {
                       "fontSize": "10.0pt",
                       "color": "#000000"

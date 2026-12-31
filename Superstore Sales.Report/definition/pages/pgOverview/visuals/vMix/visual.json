@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
   "name": "vMix",
   "position": {
-    "x": 492,
-    "y": 600,
+    "x": 940,
+    "y": 616,
     "z": 630,
-    "width": 452,
-    "height": 276,
+    "width": 476,
+    "height": 260,
     "tabOrder": 630
   },
   "visual": {

@@ -23,7 +23,10 @@ from pathlib import Path
 import dictionary_model
 import milestone_icons
 import calendar_measures
+import milestone_html
+import milestone_kpi
 import milestone_pbir as mp
+import html_panels
 import report_help as rh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -678,48 +681,27 @@ def page_overview() -> tuple[dict, list[dict]]:
         "Ovr",
         "Superstore sales, 2021 to 2024",
         "Four years of a US office-supplies retailer: 9,800 order lines, 4,922 orders, 793 "
-        "customers, 49 states. Every figure follows the year slicer; with nothing selected it "
-        "covers the whole period.",
+        "customers, 49 states. The cards and the area show the latest year in view; the table and the "
+        "mix show every year in view.",
         "01 / OVERVIEW",
     )
     v.append(slicer("vYearOvr", SL1_X, SL_Y, SL_W, SL_H, 400, "Date", "Year", "YEAR"))
     v.append(kpi_card("vPeriodOvr", SL2_X, SL_Y, SL_W, SL_H, 410,
                       [m("Report Period", "Figures for")], value_size=11.0))
 
-    v.append(kpi_card("vKpiOvr", 24, 176, 1392, 92, 500, [
-        m("Sales", "Sales"),
-        m("Orders", "Orders"),
-        m("Customers", "Customers"),
-        m("Average Order Value", "Average order value"),
-        m("Sales per Customer", "Sales per customer"),
-    ], icons=["coin", "cart", "people", "receipt", "person-coin"]))
-
-    # One line per year on a January-to-December axis: the seasonal shape and the growth are
-    # visible in the same picture, which a single four-year line hides.
-    v.append(visual(
-        "vSeason", "lineChart", 24, 284, 900, 300, 600,
-        query={
-            "queryState": {
-                "Category": {"projections": [column("Date", "Month Short", "Month")]},
-                "Series": {"projections": [column("Date", "Year", active=False)]},
-                "Y": {"projections": [m("Sales")]},
-            },
-            "sortDefinition": sort_by(column("Date", "Month Short"), "Ascending"),
-        },
-        objects={
-            "categoryAxis": axis(), "valueAxis": axis(gridlines=True), "legend": legend(),
-            "labels": no_labels(),
-            "lineStyles": [{"properties": {
-                "strokeWidth": lit(2), "lineStyle": lit("solid"), "showMarker": lit(False),
-            }}],
-            "dataPoint": value_colours("Date", "Year", YEAR_COLOURS),
-        },
-        container=chrome("Sales by month, one line per year",
-                         "November and December carry every year; 2024 is the first to clear $100k in a month"),
-    ))
+    # The two HTML panels: markup and measures in html_panels.py. They replaced a card strip, the
+    # monthly lines and the segment and region bars; those splits are still on pages 03 and 04.
+    v.append(milestone_html.html(
+        "vKpiOvr", 24, 176, 1392, milestone_kpi.HEIGHT, 500, html_panels.ENTITY, html_panels.CARDS_MEASURE,
+        milestone_kpi.CSS, "Cards: sales, orders, average order and customers for the latest year in view, with the "
+        "change on the year before and both years by month.", "No sales match these choices."))
+    v.append(milestone_html.html(
+        "vAreaOvr", 24, 364, 900, 512, 600, html_panels.ENTITY, html_panels.AREA_MEASURE,
+        html_panels.AREA_CSS, "Sales drawn as an area: orders across and average order value up, for the latest "
+        "year in view against the year before.", "No sales match these choices."))
 
     v.append(table_visual(
-        "vYears", 940, 284, 476, 300, 610,
+        "vYears", 940, 364, 476, 236, 610,
         [
             column("Date", "Year"),
             m("Sales", "Sales"),
@@ -734,26 +716,7 @@ def page_overview() -> tuple[dict, list[dict]]:
     ))
 
     v.append(visual(
-        "vSegment", "barChart", 24, 600, 452, 276, 620,
-        query={
-            "queryState": {
-                "Category": {"projections": [column("Customer", "Segment")]},
-                "Y": {"projections": [m("Sales")]},
-                "Tooltips": {"projections": [m("Sales Share", "Share of sales"),
-                                             m("Customers", "Customers")]},
-            },
-            "sortDefinition": sort_by(m("Sales")),
-        },
-        objects={
-            "categoryAxis": axis(), "valueAxis": axis(gridlines=True), "legend": legend(False),
-            "labels": data_labels(),
-            "dataPoint": value_colours("Customer", "Segment", SEGMENT_COLOURS),
-        },
-        container=chrome("Sales by segment"),
-    ))
-
-    v.append(visual(
-        "vMix", "hundredPercentStackedColumnChart", 492, 600, 452, 276, 630,
+        "vMix", "hundredPercentStackedColumnChart", 940, 616, 476, 260, 630,
         query={
             "queryState": {
                 "Category": {"projections": [column("Date", "Year")]},
@@ -768,25 +731,6 @@ def page_overview() -> tuple[dict, list[dict]]:
             "dataPoint": value_colours("Product", "Category", CATEGORY_COLOURS),
         },
         container=chrome("Category mix by year", "A stable third each - the mix does not explain the growth"),
-    ))
-
-    v.append(visual(
-        "vRegion", "barChart", 960, 600, 456, 276, 640,
-        query={
-            "queryState": {
-                "Category": {"projections": [column("Geography", "Region")]},
-                "Y": {"projections": [m("Sales")]},
-                "Tooltips": {"projections": [m("Sales Share", "Share of sales"),
-                                             m("Orders", "Orders")]},
-            },
-            "sortDefinition": sort_by(m("Sales")),
-        },
-        objects={
-            "categoryAxis": axis(), "valueAxis": axis(gridlines=True), "legend": legend(False),
-            "labels": data_labels(),
-            "dataPoint": value_colours("Geography", "Region", REGION_COLOURS),
-        },
-        container=chrome("Sales by region"),
     ))
 
     return page("pgOverview", "Overview"), v
@@ -1630,7 +1574,7 @@ def help_masthead(slug: str, title: str, ref: str, period_measure: str | None = 
 # stacked and combo charts, KPI strips, SVG cards, and titles that are measures, so the list is
 # built here; measure-titled and untitled visuals take the name below.
 TITLE_BY_VISUAL = {
-    "vKpiOvr": "Headline figures", "vKpiCst": "Customer figures",
+    "vKpiOvr": "Headline cards", "vAreaOvr": "Sales as orders times average order", "vKpiCst": "Customer figures",
     "vCard1Rev": "Sales card", "vCard2Rev": "Customers card", "vCard3Rev": "Regions card",
     "vCard4Rev": "Sub-categories card", "vLineRev": "Sales by month against the comparison year",
     "vVarRev": "Change on the comparison year, by month", "vCustRev": "Customers, Top or Bottom 8 by change",
@@ -1639,7 +1583,7 @@ TITLE_BY_VISUAL = {
     "vWeekdayDay": "Average sales per trading day, by weekday",
 }
 DATA_VISUAL_TYPES = {"lineChart", "barChart", "columnChart", "hundredPercentStackedColumnChart",
-                     "lineClusteredColumnComboChart", "pivotTable", "cardVisual", "image"}
+                     "lineClusteredColumnComboChart", "pivotTable", "cardVisual", "image", milestone_html.HTML_VISUAL}
 
 
 def visual_titles(visuals: list[dict]) -> list[str]:
@@ -1661,8 +1605,8 @@ def visual_titles(visuals: list[dict]) -> list[str]:
 PAGE_TEXT = {
     "pgOverview": ("How did sales, orders and customers move from 2021 to 2024?",
                    "Anyone wanting the four-year picture", [
-                       "Year filters every figure; with nothing picked, the page covers all four years.",
-                       "Click a segment, region or year to cross-filter the page; hover the bars for shares.",
+                       "The cards and the area show the latest year in view; the table and the mix show them all.",
+                       "Click a year or a category to cross-filter the page. Pick 2021 and there is no year before it.",
                    ]),
     "pgProducts": ("Which sub-categories and products bring in the sales?",
                    "Anyone looking at the product range", [
@@ -1734,7 +1678,7 @@ HELP = rh.ReportInfo(
     colour_notes=[
         "Green and red only show change against a comparison year, never size.",
         "A segment, category, region or ship mode keeps one colour on every chart that splits by it.",
-        "Overview's monthly lines: 2024 black, 2023 orange, 2022 slate, 2021 light grey.",
+        "On Overview, orange is the latest year in view, and grey or a dashed outline is the year before.",
         "Calendar shade is a rank in five bands, pale to black. Weekends are slate in the weekday bars.",
         "Revenue: the selected year is solid black, the comparison year dashed slate.",
     ],
@@ -1888,6 +1832,7 @@ def main() -> None:
                 "type": "RegisteredResources",
             },
         },
+        "publicCustomVisuals": [milestone_html.HTML_VISUAL],
         "objects": {
             "section": [{"properties": {"verticalAlignment": lit("Top")}}],
             "outspacePane": [{"properties": {"expanded": lit(False)}}],
